@@ -1,0 +1,13 @@
+.worktrees/
+.superpowers/
+node_modules/
+dist/
+release/
+*.tgz
+*.log
+.env
+.env.*
+!.env*.example
+coverage/
+test-results/
+playwright-report/
