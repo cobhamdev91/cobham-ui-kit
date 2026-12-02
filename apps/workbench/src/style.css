@@ -1,0 +1,4 @@
+@import "tailwindcss";
+@import "@cobham/ui-core/fonts.css";
+@import "@cobham/ui-vue/style.css";
+@import "@cobham/ui-vue/tailwind-preset.css";
