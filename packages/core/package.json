@@ -1,0 +1,42 @@
+{
+  "name": "@cobham/ui-core",
+  "version": "0.1.0",
+  "description": "Framework-agnostic pixel design tokens, theme registry, GPU-safe CSS primitives, and sprite icons for Cobham ecosystem.",
+  "type": "module",
+  "sideEffects": [
+    "dist/**/*.css"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./core.css": "./dist/core.css",
+    "./perf.css": "./dist/perf.css",
+    "./kits/pixel.css": "./dist/kits/pixel.css",
+    "./fonts.css": "./dist/fonts.css",
+    "./bundles/pixel-standalone.css": "./dist/bundles/pixel-standalone.css",
+    "./bundles/theme-runtime.iife.js": "./dist/bundles/theme-runtime.iife.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node scripts/build-core.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fontsource/be-vietnam-pro": "^5.2.5"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5",
+    "vitest": "^3.1.3"
+  }
+}
+

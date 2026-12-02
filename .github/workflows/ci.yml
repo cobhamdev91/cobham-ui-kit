@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install workspace dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium browser
+        run: npx playwright install chromium --with-deps
+
+      - name: Run full verification suite (lint, typecheck, build, unit, pack smoke, Chrome E2E)
+        run: npm run verify:all
+
+      - name: Pack release tarballs
+        if: github.ref == 'refs/heads/main'
+        run: npm run pack:release
+
+      - name: Upload release archives
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: cobham-ui-kit-tarballs
+          path: |
+            release/*.tgz
+            release/SHA256SUMS
+

@@ -1,0 +1,300 @@
+import type { PixelRect } from '../tokens/types';
+
+/**
+ * Union of supported 16x16 crisp-pixel sprite icon identifiers.
+ */
+export const PIXEL_ICON_NAMES = [
+  'controller',
+  'star',
+  'coin',
+  'heart',
+  'trophy',
+  'scroll',
+  'shield',
+  'book',
+  'bolt',
+  'sound-on',
+  'sound-off',
+  'cursor',
+  'search',
+  'filter',
+  'sort',
+  'check',
+  'close',
+  'chevron-down',
+  'chevron-right',
+  'plus',
+  'trash',
+  'folder',
+  'file',
+  'gear',
+  'sun',
+  'moon',
+  'terminal',
+  'alert',
+  'info',
+  'download',
+  'upload',
+  'mic',
+] as const;
+
+/**
+ * Supported sprite key in `PIXEL_ICON_SPRITES`.
+ */
+export type PixelIconName = (typeof PIXEL_ICON_NAMES)[number];
+
+const INK = 'var(--cb-border-lo, #04070e)';
+const TEXT = 'var(--cb-text, #e6f0ff)';
+const STEEL = 'var(--cb-border-steel, #33507a)';
+const PRIMARY = 'var(--cb-primary-fg, #34f59a)';
+const INFO = 'var(--cb-info-fg, #38bdf8)';
+const INFO_BG = 'var(--cb-info-bg, #0b2d3f)';
+const WARN = 'var(--cb-warn-fg, #fbbf24)';
+const DANGER = 'var(--cb-danger-fg, #fda4af)';
+
+/**
+ * 16x16 coordinate sprite table using semantic CSS tokens so every sprite adapts across themes.
+ */
+export const PIXEL_ICON_SPRITES: Record<PixelIconName, readonly PixelRect[]> = {
+  controller: [
+    { x: 2, y: 3, w: 12, h: 1, fill: INK },
+    { x: 1, y: 4, w: 1, h: 8, fill: INK },
+    { x: 14, y: 4, w: 1, h: 8, fill: INK },
+    { x: 2, y: 12, w: 12, h: 1, fill: INK },
+    { x: 2, y: 4, w: 12, h: 8, fill: TEXT },
+    { x: 5, y: 5, w: 6, h: 6, fill: INK },
+    { x: 6, y: 6, w: 4, h: 4, fill: INFO_BG },
+    { x: 6, y: 6, w: 2, h: 1, fill: INFO },
+    { x: 3, y: 6, w: 1, h: 3, fill: INK },
+    { x: 2, y: 7, w: 3, h: 1, fill: INK },
+    { x: 12, y: 6, w: 1, h: 1, fill: DANGER },
+    { x: 11, y: 8, w: 1, h: 1, fill: WARN },
+  ],
+  star: [
+    { x: 7, y: 1, w: 2, h: 3, fill: WARN },
+    { x: 5, y: 4, w: 6, h: 2, fill: WARN },
+    { x: 1, y: 6, w: 14, h: 2, fill: WARN },
+    { x: 3, y: 8, w: 10, h: 2, fill: WARN },
+    { x: 4, y: 10, w: 3, h: 3, fill: WARN },
+    { x: 9, y: 10, w: 3, h: 3, fill: WARN },
+    { x: 2, y: 13, w: 3, h: 2, fill: WARN },
+    { x: 11, y: 13, w: 3, h: 2, fill: WARN },
+  ],
+  coin: [
+    { x: 5, y: 2, w: 6, h: 12, fill: WARN },
+    { x: 3, y: 4, w: 10, h: 8, fill: WARN },
+    { x: 7, y: 5, w: 2, h: 6, fill: INK },
+  ],
+  heart: [
+    { x: 3, y: 3, w: 4, h: 2, fill: DANGER },
+    { x: 9, y: 3, w: 4, h: 2, fill: DANGER },
+    { x: 2, y: 5, w: 12, h: 3, fill: DANGER },
+    { x: 3, y: 8, w: 10, h: 2, fill: DANGER },
+    { x: 5, y: 10, w: 6, h: 2, fill: DANGER },
+    { x: 7, y: 12, w: 2, h: 2, fill: DANGER },
+  ],
+  trophy: [
+    { x: 4, y: 2, w: 8, h: 6, fill: WARN },
+    { x: 2, y: 3, w: 2, h: 3, fill: WARN },
+    { x: 12, y: 3, w: 2, h: 3, fill: WARN },
+    { x: 6, y: 8, w: 4, h: 3, fill: WARN },
+    { x: 4, y: 11, w: 8, h: 2, fill: STEEL },
+    { x: 3, y: 13, w: 10, h: 2, fill: INK },
+  ],
+  scroll: [
+    { x: 3, y: 2, w: 10, h: 12, fill: TEXT },
+    { x: 2, y: 2, w: 1, h: 4, fill: STEEL },
+    { x: 13, y: 10, w: 1, h: 4, fill: STEEL },
+    { x: 5, y: 5, w: 6, h: 1, fill: INK },
+    { x: 5, y: 8, w: 6, h: 1, fill: INK },
+    { x: 5, y: 11, w: 4, h: 1, fill: INK },
+  ],
+  shield: [
+    { x: 3, y: 2, w: 10, h: 2, fill: INFO },
+    { x: 2, y: 4, w: 12, h: 5, fill: INFO },
+    { x: 4, y: 9, w: 8, h: 2, fill: INFO },
+    { x: 6, y: 11, w: 4, h: 2, fill: INFO },
+    { x: 7, y: 13, w: 2, h: 1, fill: INFO },
+    { x: 6, y: 5, w: 4, h: 4, fill: PRIMARY },
+  ],
+  book: [
+    { x: 2, y: 3, w: 5, h: 10, fill: INFO },
+    { x: 9, y: 3, w: 5, h: 10, fill: INFO },
+    { x: 7, y: 4, w: 2, h: 9, fill: STEEL },
+    { x: 3, y: 5, w: 3, h: 1, fill: TEXT },
+    { x: 10, y: 5, w: 3, h: 1, fill: TEXT },
+  ],
+  bolt: [
+    { x: 8, y: 1, w: 4, h: 2, fill: WARN },
+    { x: 6, y: 3, w: 4, h: 2, fill: WARN },
+    { x: 4, y: 5, w: 8, h: 2, fill: WARN },
+    { x: 7, y: 7, w: 4, h: 2, fill: WARN },
+    { x: 5, y: 9, w: 4, h: 3, fill: WARN },
+    { x: 4, y: 12, w: 3, h: 3, fill: WARN },
+  ],
+  'sound-on': [
+    { x: 2, y: 6, w: 3, h: 4, fill: TEXT },
+    { x: 5, y: 4, w: 2, h: 8, fill: TEXT },
+    { x: 7, y: 2, w: 2, h: 12, fill: PRIMARY },
+    { x: 11, y: 5, w: 1, h: 6, fill: INFO },
+    { x: 13, y: 3, w: 1, h: 10, fill: INFO },
+  ],
+  'sound-off': [
+    { x: 2, y: 6, w: 3, h: 4, fill: TEXT },
+    { x: 5, y: 4, w: 2, h: 8, fill: TEXT },
+    { x: 7, y: 2, w: 2, h: 12, fill: STEEL },
+    { x: 11, y: 5, w: 1, h: 1, fill: DANGER },
+    { x: 13, y: 5, w: 1, h: 1, fill: DANGER },
+    { x: 12, y: 6, w: 1, h: 2, fill: DANGER },
+    { x: 11, y: 8, w: 1, h: 2, fill: DANGER },
+    { x: 13, y: 8, w: 1, h: 2, fill: DANGER },
+  ],
+  cursor: [
+    { x: 3, y: 2, w: 2, h: 11, fill: TEXT },
+    { x: 5, y: 3, w: 2, h: 8, fill: TEXT },
+    { x: 7, y: 5, w: 2, h: 5, fill: TEXT },
+    { x: 9, y: 7, w: 2, h: 3, fill: INFO },
+    { x: 7, y: 10, w: 2, h: 3, fill: INFO },
+    { x: 8, y: 13, w: 2, h: 2, fill: INFO },
+  ],
+  search: [
+    { x: 4, y: 2, w: 5, h: 2, fill: INFO },
+    { x: 2, y: 4, w: 2, h: 5, fill: INFO },
+    { x: 9, y: 4, w: 2, h: 5, fill: INFO },
+    { x: 4, y: 9, w: 5, h: 2, fill: INFO },
+    { x: 10, y: 10, w: 2, h: 2, fill: TEXT },
+    { x: 12, y: 12, w: 2, h: 2, fill: TEXT },
+  ],
+  filter: [
+    { x: 2, y: 3, w: 12, h: 2, fill: INFO },
+    { x: 4, y: 5, w: 8, h: 2, fill: INFO },
+    { x: 6, y: 7, w: 4, h: 3, fill: PRIMARY },
+    { x: 7, y: 10, w: 2, h: 4, fill: PRIMARY },
+  ],
+  sort: [
+    { x: 4, y: 2, w: 2, h: 11, fill: INFO },
+    { x: 2, y: 4, w: 2, h: 2, fill: INFO },
+    { x: 6, y: 4, w: 2, h: 2, fill: INFO },
+    { x: 10, y: 3, w: 2, h: 11, fill: PRIMARY },
+    { x: 8, y: 10, w: 2, h: 2, fill: PRIMARY },
+    { x: 12, y: 10, w: 2, h: 2, fill: PRIMARY },
+  ],
+  check: [
+    { x: 12, y: 4, w: 2, h: 2, fill: PRIMARY },
+    { x: 10, y: 6, w: 2, h: 2, fill: PRIMARY },
+    { x: 8, y: 8, w: 2, h: 2, fill: PRIMARY },
+    { x: 6, y: 10, w: 2, h: 2, fill: PRIMARY },
+    { x: 4, y: 8, w: 2, h: 2, fill: PRIMARY },
+    { x: 2, y: 6, w: 2, h: 2, fill: PRIMARY },
+  ],
+  close: [
+    { x: 3, y: 3, w: 2, h: 2, fill: DANGER },
+    { x: 11, y: 3, w: 2, h: 2, fill: DANGER },
+    { x: 5, y: 5, w: 2, h: 2, fill: DANGER },
+    { x: 9, y: 5, w: 2, h: 2, fill: DANGER },
+    { x: 7, y: 7, w: 2, h: 2, fill: DANGER },
+    { x: 5, y: 9, w: 2, h: 2, fill: DANGER },
+    { x: 9, y: 9, w: 2, h: 2, fill: DANGER },
+    { x: 3, y: 11, w: 2, h: 2, fill: DANGER },
+    { x: 11, y: 11, w: 2, h: 2, fill: DANGER },
+  ],
+  'chevron-down': [
+    { x: 3, y: 5, w: 2, h: 2 },
+    { x: 11, y: 5, w: 2, h: 2 },
+    { x: 5, y: 7, w: 2, h: 2 },
+    { x: 9, y: 7, w: 2, h: 2 },
+    { x: 7, y: 9, w: 2, h: 2 },
+  ],
+  'chevron-right': [
+    { x: 5, y: 3, w: 2, h: 2 },
+    { x: 7, y: 5, w: 2, h: 2 },
+    { x: 9, y: 7, w: 2, h: 2 },
+    { x: 7, y: 9, w: 2, h: 2 },
+    { x: 5, y: 11, w: 2, h: 2 },
+  ],
+  plus: [
+    { x: 7, y: 3, w: 2, h: 10 },
+    { x: 3, y: 7, w: 10, h: 2 },
+  ],
+  trash: [
+    { x: 5, y: 2, w: 6, h: 1, fill: DANGER },
+    { x: 3, y: 3, w: 10, h: 2, fill: DANGER },
+    { x: 4, y: 5, w: 8, h: 9, fill: STEEL },
+    { x: 6, y: 7, w: 1, h: 5, fill: TEXT },
+    { x: 9, y: 7, w: 1, h: 5, fill: TEXT },
+  ],
+  folder: [
+    { x: 2, y: 3, w: 5, h: 2, fill: WARN },
+    { x: 2, y: 5, w: 12, h: 8, fill: WARN },
+    { x: 3, y: 7, w: 10, h: 1, fill: INK },
+  ],
+  file: [
+    { x: 3, y: 2, w: 7, h: 12, fill: TEXT },
+    { x: 10, y: 5, w: 3, h: 9, fill: TEXT },
+    { x: 10, y: 2, w: 3, h: 3, fill: STEEL },
+    { x: 5, y: 6, w: 6, h: 1, fill: INK },
+    { x: 5, y: 9, w: 6, h: 1, fill: INK },
+  ],
+  gear: [
+    { x: 7, y: 1, w: 2, h: 14, fill: STEEL },
+    { x: 1, y: 7, w: 14, h: 2, fill: STEEL },
+    { x: 3, y: 3, w: 10, h: 10, fill: INFO },
+    { x: 6, y: 6, w: 4, h: 4, fill: INK },
+  ],
+  sun: [
+    { x: 7, y: 1, w: 2, h: 2, fill: WARN },
+    { x: 7, y: 13, w: 2, h: 2, fill: WARN },
+    { x: 1, y: 7, w: 2, h: 2, fill: WARN },
+    { x: 13, y: 7, w: 2, h: 2, fill: WARN },
+    { x: 5, y: 5, w: 6, h: 6, fill: WARN },
+  ],
+  moon: [
+    { x: 7, y: 2, w: 5, h: 2, fill: INFO },
+    { x: 4, y: 4, w: 5, h: 2, fill: INFO },
+    { x: 3, y: 6, w: 4, h: 4, fill: INFO },
+    { x: 4, y: 10, w: 5, h: 2, fill: INFO },
+    { x: 7, y: 12, w: 5, h: 2, fill: INFO },
+  ],
+  terminal: [
+    { x: 1, y: 2, w: 14, h: 12, fill: INK },
+    { x: 2, y: 3, w: 12, h: 10, fill: STEEL },
+    { x: 3, y: 4, w: 10, h: 8, fill: INFO_BG },
+    { x: 4, y: 5, w: 2, h: 2, fill: PRIMARY },
+    { x: 6, y: 7, w: 2, h: 2, fill: PRIMARY },
+    { x: 4, y: 9, w: 2, h: 2, fill: PRIMARY },
+    { x: 9, y: 9, w: 3, h: 2, fill: TEXT },
+  ],
+  alert: [
+    { x: 7, y: 2, w: 2, h: 2, fill: WARN },
+    { x: 5, y: 4, w: 6, h: 3, fill: WARN },
+    { x: 3, y: 7, w: 10, h: 4, fill: WARN },
+    { x: 2, y: 11, w: 12, h: 3, fill: WARN },
+    { x: 7, y: 5, w: 2, h: 4, fill: INK },
+    { x: 7, y: 10, w: 2, h: 2, fill: INK },
+  ],
+  info: [
+    { x: 3, y: 2, w: 10, h: 12, fill: INFO },
+    { x: 7, y: 4, w: 2, h: 2, fill: INK },
+    { x: 7, y: 7, w: 2, h: 5, fill: INK },
+  ],
+  download: [
+    { x: 7, y: 2, w: 2, h: 7, fill: PRIMARY },
+    { x: 5, y: 7, w: 6, h: 2, fill: PRIMARY },
+    { x: 7, y: 9, w: 2, h: 2, fill: PRIMARY },
+    { x: 2, y: 12, w: 12, h: 2, fill: TEXT },
+  ],
+  upload: [
+    { x: 7, y: 2, w: 2, h: 2, fill: INFO },
+    { x: 5, y: 4, w: 6, h: 2, fill: INFO },
+    { x: 7, y: 6, w: 2, h: 5, fill: INFO },
+    { x: 2, y: 12, w: 12, h: 2, fill: TEXT },
+  ],
+  mic: [
+    { x: 6, y: 2, w: 4, h: 6, fill: INFO },
+    { x: 4, y: 6, w: 1, h: 3, fill: TEXT },
+    { x: 11, y: 6, w: 1, h: 3, fill: TEXT },
+    { x: 5, y: 9, w: 6, h: 2, fill: TEXT },
+    { x: 7, y: 11, w: 2, h: 2, fill: TEXT },
+    { x: 5, y: 13, w: 6, h: 1, fill: TEXT },
+  ],
+};

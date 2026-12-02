@@ -1,0 +1,65 @@
+:root,
+.cb-scope {
+  --cb-font-sans: "Be Vietnam Pro", "Segoe UI", "Roboto", "Noto Sans", system-ui, -apple-system, sans-serif;
+  --cb-font-mono: ui-monospace, "Cascadia Mono", "Consolas", "Noto Sans Mono", "Liberation Mono", monospace;
+  --cb-radius: 0px;
+  --cb-grid-size: 8px;
+  --cb-transition-fast: 90ms;
+  --cb-z-base: 1;
+  --cb-z-sticky: 20;
+  --cb-z-sidebar: 30;
+  --cb-z-floating-bar: 40;
+  --cb-z-popover: 60;
+  --cb-z-dropdown: 70;
+  --cb-z-drawer: 80;
+  --cb-z-modal: 90;
+  --cb-z-toast: 110;
+  --cb-z-tooltip: 120;
+}
+
+.cb-root,
+.cb-scope {
+  font-family: var(--cb-font-sans);
+  color: var(--cb-text);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.cb-mono {
+  font-family: var(--cb-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Composited scrolling using standard CSS properties without main-thread scrollbar paint penalties */
+.cb-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--cb-scroll-thumb) var(--cb-scroll-track);
+}
+
+.cb-contain {
+  contain: layout style paint;
+}
+
+.cb-focusable:focus-visible,
+.cb-btn:focus-visible,
+.cb-input:focus-visible,
+.cb-select:focus-visible,
+.cb-textarea:focus-visible,
+.cb-tab:focus-visible,
+.cb-accordion-trigger:focus-visible,
+.cb-dropdown-trigger:focus-visible {
+  outline: 2px solid var(--cb-info-border);
+  outline-offset: 2px;
+}
+
+.cb-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
