@@ -24,7 +24,7 @@
     "pack:release": "node scripts/pack-release.mjs",
     "pack:check": "node tests/pack-smoke.mjs",
     "test:e2e-perf": "node apps/workbench/tests/e2e-perf.mjs",
-    "verify:all": "npm run lint && npm run typecheck && npm run build && npm test && npm run pack:check && npm run test:e2e-perf"
+    "verify:all": "npm run lint && npm run build && npm run typecheck && npm test && npm run pack:check && npm run test:e2e-perf"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
