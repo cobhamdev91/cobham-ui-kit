@@ -9,3 +9,4 @@ export interface AccordionContext {
 
 /** Injection key for coordinating collapsible accordion items. */
 export const ACCORDION_CTX_KEY: InjectionKey<AccordionContext> = Symbol('CobhamAccordionContext');
+

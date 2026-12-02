@@ -42,3 +42,4 @@ const rootClasses = computed(() => {
     <slot />
   </component>
 </template>
+

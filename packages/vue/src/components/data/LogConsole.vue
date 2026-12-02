@@ -116,3 +116,4 @@ const LEVEL_TONE: Record<NonNullable<LogLine['level']>, BadgeProps['variant']> =
     </VirtualList>
   </section>
 </template>
+

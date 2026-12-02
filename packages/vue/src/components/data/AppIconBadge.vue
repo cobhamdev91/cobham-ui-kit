@@ -55,3 +55,4 @@ const SIZE_MAP: Record<NonNullable<AppIconBadgeProps['size']>, { box: string; ic
     <PixelIcon :name="icon" :size="SIZE_MAP[size].icon" :label="label" />
   </span>
 </template>
+

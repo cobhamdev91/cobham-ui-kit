@@ -50,3 +50,4 @@ const { perfClass } = usePerf(() => props.perf);
     </span>
   </label>
 </template>
+

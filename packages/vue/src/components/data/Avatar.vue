@@ -75,3 +75,4 @@ const STATUS_TONE: Record<NonNullable<AvatarProps['status']>, StatusDotProps['to
     />
   </div>
 </template>
+

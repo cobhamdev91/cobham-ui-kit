@@ -87,3 +87,4 @@ onBeforeUnmount(() => {
     <span>{{ copied ? (copiedLabel ?? t('copied')) : (label ?? t('copy')) }}</span>
   </Button>
 </template>
+

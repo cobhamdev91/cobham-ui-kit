@@ -106,3 +106,4 @@ export function useToast(options: { maxVisible?: number } = {}) {
     clear: clearAllToasts,
   };
 }
+

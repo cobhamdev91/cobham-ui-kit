@@ -48,3 +48,4 @@ const rects = computed(() => PIXEL_ICON_SPRITES[props.name] ?? []);
     />
   </svg>
 </template>
+

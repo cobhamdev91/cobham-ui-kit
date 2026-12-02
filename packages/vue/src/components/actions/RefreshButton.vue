@@ -55,3 +55,4 @@ const { isLite } = usePerf(() => props.perf);
     <span v-if="!iconOnly">{{ label ?? t('refresh') }}</span>
   </Button>
 </template>
+

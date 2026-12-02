@@ -69,3 +69,4 @@ withDefaults(defineProps<ShortcutListProps>(), {
     </section>
   </div>
 </template>
+

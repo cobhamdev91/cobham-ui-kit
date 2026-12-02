@@ -58,3 +58,4 @@ const POSITION_CLASSES: Record<NonNullable<ToastContainerProps['position']>, str
     </section>
   </Teleport>
 </template>
+

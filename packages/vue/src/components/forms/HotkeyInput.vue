@@ -126,3 +126,4 @@ function clearHotkey(): void {
     </button>
   </div>
 </template>
+

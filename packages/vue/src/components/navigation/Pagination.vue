@@ -105,3 +105,4 @@ function goTo(target: number): void {
     </div>
   </nav>
 </template>
+

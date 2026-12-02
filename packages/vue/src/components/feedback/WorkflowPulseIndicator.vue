@@ -52,3 +52,4 @@ const STATUS_TONE: Record<WorkflowPulseIndicatorProps['status'], StatusDotProps[
     <span class="cb-mono text-cb-text">{{ label ?? status }}</span>
   </span>
 </template>
+

@@ -54,3 +54,4 @@ const props = withDefaults(defineProps<SettingRowProps>(), {
     </div>
   </div>
 </template>
+

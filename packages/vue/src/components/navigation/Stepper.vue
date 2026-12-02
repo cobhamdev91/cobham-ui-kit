@@ -112,3 +112,4 @@ const INDICATOR_CLASSES: Record<NonNullable<StepItem['status']>, string> = {
     </li>
   </ol>
 </template>
+

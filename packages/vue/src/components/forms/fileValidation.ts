@@ -66,3 +66,4 @@ export function formatByteSize(bytes: number): string {
   if (kb < 1024) return `${kb.toFixed(kb >= 10 ? 0 : 1)} KB`;
   return `${(kb / 1024).toFixed(1)} MB`;
 }
+

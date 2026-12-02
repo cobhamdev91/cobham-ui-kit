@@ -56,3 +56,4 @@ const { perfClass } = usePerf(() => props.perf);
     </div>
   </header>
 </template>
+

@@ -117,3 +117,4 @@ function removeFile(index: number): void {
     </ul>
   </div>
 </template>
+

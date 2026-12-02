@@ -76,3 +76,4 @@ function choose(item: BottomNavItem): void {
     </button>
   </nav>
 </template>
+

@@ -40,3 +40,4 @@ const props = withDefaults(defineProps<BadgeProps>(), {
     <slot />
   </span>
 </template>
+

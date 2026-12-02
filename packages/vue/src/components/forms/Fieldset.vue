@@ -30,3 +30,4 @@ const props = withDefaults(defineProps<FieldsetProps>(), {
     <slot />
   </fieldset>
 </template>
+

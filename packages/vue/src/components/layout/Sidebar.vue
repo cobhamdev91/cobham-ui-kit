@@ -75,3 +75,4 @@ const { perfClass } = usePerf(() => props.perf);
     </div>
   </nav>
 </template>
+

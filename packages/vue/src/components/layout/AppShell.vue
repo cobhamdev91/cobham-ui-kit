@@ -61,3 +61,4 @@ const props = withDefaults(defineProps<AppShellProps>(), {
     </footer>
   </div>
 </template>
+

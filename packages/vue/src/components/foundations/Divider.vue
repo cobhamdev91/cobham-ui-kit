@@ -28,3 +28,4 @@ const props = withDefaults(defineProps<DividerProps>(), {
   </div>
   <hr v-else role="separator" :class="cn('cb-divider w-full', props.class)" />
 </template>
+

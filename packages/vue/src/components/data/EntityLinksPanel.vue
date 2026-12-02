@@ -100,3 +100,4 @@ const { t } = useCobhamI18n();
     <p v-else class="px-3 py-3 text-xs text-cb-muted">{{ t('emptyDescription') }}</p>
   </section>
 </template>
+

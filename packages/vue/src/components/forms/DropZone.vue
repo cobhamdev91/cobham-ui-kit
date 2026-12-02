@@ -106,3 +106,4 @@ function onInputChange(event: Event): void {
     <span class="cb-btn cb-btn-secondary cb-btn-xs">{{ t('dropBrowse') }}</span>
   </div>
 </template>
+

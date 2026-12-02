@@ -42,3 +42,4 @@ export function useCobhamI18n(): CobhamI18nContext {
     t: (key, params) => formatI18nMessage(messages.value[key], params),
   };
 }
+

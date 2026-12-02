@@ -63,3 +63,4 @@ const { perfClass } = usePerf(() => props.perf);
     </Button>
   </div>
 </template>
+

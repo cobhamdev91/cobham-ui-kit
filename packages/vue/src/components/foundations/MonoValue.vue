@@ -39,3 +39,4 @@ const TONE_CLASS: Record<NonNullable<MonoValueProps['tone']>, string> = {
     <span v-if="unit" class="text-xs font-semibold text-cb-muted">{{ unit }}</span>
   </span>
 </template>
+

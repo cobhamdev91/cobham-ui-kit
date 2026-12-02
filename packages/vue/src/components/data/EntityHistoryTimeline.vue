@@ -81,3 +81,4 @@ const props = withDefaults(defineProps<EntityHistoryTimelineProps>(), {
     </template>
   </Timeline>
 </template>
+

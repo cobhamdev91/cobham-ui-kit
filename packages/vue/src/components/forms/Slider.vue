@@ -70,3 +70,4 @@ const { perfClass } = usePerf(() => props.perf);
     </SliderRoot>
   </div>
 </template>
+

@@ -43,3 +43,4 @@ export function useRovingFocus(countRef: Ref<number>) {
 
   return { activeIndex, moveNext, movePrev, moveHome, moveEnd, reset };
 }
+

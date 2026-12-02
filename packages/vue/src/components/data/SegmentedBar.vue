@@ -75,3 +75,4 @@ const TONE_FILL: Record<NonNullable<SegmentedBarSlice['tone']>, string> = {
     </div>
   </div>
 </template>
+

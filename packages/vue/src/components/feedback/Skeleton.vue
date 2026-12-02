@@ -44,3 +44,4 @@ const { isLite, perfClass } = usePerf(() => props.perf);
     :style="{ width, height }"
   />
 </template>
+

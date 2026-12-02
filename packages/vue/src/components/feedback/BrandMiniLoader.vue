@@ -51,3 +51,4 @@ const { isLite } = usePerf(() => props.perf);
     <span v-if="label" class="cb-mono text-xs text-cb-muted">{{ label }}</span>
   </span>
 </template>
+

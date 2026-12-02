@@ -77,3 +77,4 @@ const filledCells = computed(() => {
     </figcaption>
   </figure>
 </template>
+

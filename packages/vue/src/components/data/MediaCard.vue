@@ -69,3 +69,4 @@ const emit = defineEmits<{
     </div>
   </Card>
 </template>
+

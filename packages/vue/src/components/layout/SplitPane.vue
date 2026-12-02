@@ -123,3 +123,4 @@ onBeforeUnmount(stopDrag);
     </div>
   </div>
 </template>
+

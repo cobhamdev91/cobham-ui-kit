@@ -18,3 +18,4 @@ const props = defineProps<KbdProps>();
     <slot />
   </kbd>
 </template>
+
