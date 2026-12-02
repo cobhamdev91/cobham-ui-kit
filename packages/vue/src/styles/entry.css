@@ -1,0 +1,10 @@
+@import "tailwindcss";
+@import "@cobham/ui-core/core.css";
+@import "@cobham/ui-core/kits/pixel.css";
+@import "./tailwind-preset.css";
+
+@source "../components";
+@source "../markdown";
+@source "../kanban";
+@source "../charts";
+@source "../provider";

@@ -1,0 +1,37 @@
+@theme inline {
+  --font-cb-sans: var(--cb-font-sans);
+  --font-cb-mono: var(--cb-font-mono);
+
+  --color-cb-stage: var(--cb-bg-stage);
+  --color-cb-deep: var(--cb-bg-deep);
+  --color-cb-panel: var(--cb-bg-panel);
+  --color-cb-header: var(--cb-bg-header);
+  --color-cb-card: var(--cb-bg-card);
+  --color-cb-hover: var(--cb-bg-hover);
+  --color-cb-active: var(--cb-bg-active);
+
+  --color-cb-border: var(--cb-border-steel);
+  --color-cb-border-hi: var(--cb-border-hi);
+  --color-cb-border-lo: var(--cb-border-lo);
+
+  --color-cb-text: var(--cb-text);
+  --color-cb-text-bright: var(--cb-text-bright);
+  --color-cb-muted: var(--cb-muted);
+  --color-cb-dim: var(--cb-dim);
+
+  --color-cb-primary: var(--cb-primary-solid);
+  --color-cb-primary-fg: var(--cb-primary-fg);
+  --color-cb-primary-bg: var(--cb-primary-bg);
+
+  --color-cb-info: var(--cb-info-solid);
+  --color-cb-info-fg: var(--cb-info-fg);
+  --color-cb-info-bg: var(--cb-info-bg);
+
+  --color-cb-warn: var(--cb-warn-solid);
+  --color-cb-warn-fg: var(--cb-warn-fg);
+  --color-cb-warn-bg: var(--cb-warn-bg);
+
+  --color-cb-danger: var(--cb-danger-solid);
+  --color-cb-danger-fg: var(--cb-danger-fg);
+  --color-cb-danger-bg: var(--cb-danger-bg);
+}

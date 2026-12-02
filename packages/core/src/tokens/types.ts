@@ -129,6 +129,8 @@ export interface ThemeResolveOptions {
 export interface ThemeApplyOptions extends ThemeResolveOptions {
   target?: HTMLElement | null;
   persist?: boolean;
+  /** Whether to broadcast this change across windows/tabs (default `true`). */
+  broadcast?: boolean;
   channelName?: string;
   onPersist?: (state: ThemeState) => void;
 }

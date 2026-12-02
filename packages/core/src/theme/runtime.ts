@@ -112,6 +112,13 @@ export function resolveThemeState(
   return { kit, theme, perf };
 }
 
+const INSTANCE_SENDER_ID = `cb-${Math.random().toString(36).slice(2)}-${Date.now()}`;
+
+interface SyncEnvelope {
+  senderId: string;
+  state: ThemeState;
+}
+
 /**
  * Apply resolved `data-cb-kit`, `data-cb-theme`, `data-cb-perf`, and `colorScheme`
  * to a DOM element (defaulting to `document.documentElement`) without creating any `MutationObserver`.
@@ -149,10 +156,11 @@ export function applyThemeState(
     options.onPersist?.(resolved);
   }
 
-  if (typeof BroadcastChannel !== 'undefined') {
+  if (options.broadcast !== false && typeof BroadcastChannel !== 'undefined') {
     try {
       const ch = new BroadcastChannel(options.channelName ?? DEFAULT_SYNC_CHANNEL);
-      ch.postMessage(resolved);
+      const envelope: SyncEnvelope = { senderId: INSTANCE_SENDER_ID, state: resolved };
+      ch.postMessage(envelope);
       const timer = setTimeout(() => {
         try {
           ch.close();
@@ -188,12 +196,21 @@ export function subscribeThemeSync(
   try {
     const channel = new BroadcastChannel(channelName);
     const handler = (event: MessageEvent<unknown>): void => {
-      const data = event.data as Partial<ThemeState> | null;
-      if (data && typeof data.kit === 'string' && typeof data.theme === 'string' && isValidPerf(data.perf)) {
+      const envelope = event.data as Partial<SyncEnvelope> | null;
+      const data = envelope?.state ?? (event.data as Partial<ThemeState> | null);
+      if (
+        data &&
+        typeof data.kit === 'string' &&
+        typeof data.theme === 'string' &&
+        isValidPerf(data.perf)
+      ) {
         listener({ kit: data.kit, theme: data.theme, perf: data.perf });
       }
     };
     channel.addEventListener('message', handler);
+    if (typeof (channel as unknown as { unref?: () => void }).unref === 'function') {
+      (channel as unknown as { unref: () => void }).unref();
+    }
     return () => {
       channel.removeEventListener('message', handler);
       channel.close();
