@@ -2,6 +2,20 @@
   "name": "@cobham/ui-core",
   "version": "0.1.0",
   "description": "Framework-agnostic pixel design tokens, theme registry, GPU-safe CSS primitives, and sprite icons for Cobham ecosystem.",
+  "license": "MIT",
+  "homepage": "https://github.com/cobhamdev91/cobham-ui-kit#readme",
+  "bugs": {
+    "url": "https://github.com/cobhamdev91/cobham-ui-kit/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cobhamdev91/cobham-ui-kit.git",
+    "directory": "packages/core"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "type": "module",
   "sideEffects": [
     "dist/**/*.css"
@@ -23,7 +37,8 @@
   },
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "build": "node scripts/build-core.mjs",

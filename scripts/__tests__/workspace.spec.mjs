@@ -78,3 +78,28 @@ test('passes clean core CSS and semantic Vue component fixtures', async () => {
   assert.equal(result.ok, true, `Expected clean fixture to pass: ${result.stderr}`);
 });
 
+test('packages define public npmjs publishConfig, license, repository and publish-release validates order in dry-run', async () => {
+  for (const pkgRel of ['packages/core/package.json', 'packages/vue/package.json']) {
+    const pkg = JSON.parse(await fs.readFile(path.join(repoRoot, pkgRel), 'utf8'));
+    assert.equal(pkg.license, 'MIT', `${pkgRel} missing MIT license`);
+    assert.equal(pkg.publishConfig?.access, 'public', `${pkgRel} missing public publishConfig`);
+    assert.equal(
+      pkg.publishConfig?.registry,
+      'https://registry.npmjs.org/',
+      `${pkgRel} missing registry`,
+    );
+    assert.ok(pkg.repository?.url?.includes('cobhamdev91/cobham-ui-kit'), `${pkgRel} missing repo`);
+  }
+
+  const publishScript = path.join(repoRoot, 'scripts', 'publish-release.mjs');
+  const { stdout } = await execFileAsync(process.execPath, [publishScript, '--dry-run'], {
+    cwd: repoRoot,
+  });
+  const parsed = JSON.parse(stdout.trim());
+  assert.equal(parsed.status, 'DRY_RUN');
+  assert.deepEqual(
+    parsed.published.map((item) => item.name),
+    ['@cobham/ui-core', '@cobham/ui-vue'],
+  );
+});
+
