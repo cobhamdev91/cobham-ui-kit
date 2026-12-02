@@ -1,0 +1,74 @@
+[data-cb-kit="pixel"][data-cb-theme="gba-cream"] {
+  color-scheme: light;
+
+  --cb-bg-stage: #f6f1dc;
+  --cb-bg-deep: #e7dec0;
+  --cb-bg-panel: #fffdf5;
+  --cb-bg-header: #e7dec0;
+  --cb-bg-card: #fffdf5;
+  --cb-bg-hover: #efe8ce;
+  --cb-bg-active: #e1d7b5;
+
+  --cb-border-steel: #1e293b;
+  --cb-border-hi: #ffffff;
+  --cb-border-lo: #1e293b;
+  --cb-radius: 0px;
+
+  --cb-text: #1e293b;
+  --cb-text-bright: #0f172a;
+  --cb-muted: #475569;
+  --cb-dim: #58677d;
+
+  --cb-scroll-thumb: #475569;
+  --cb-scroll-track: #e7dec0;
+
+  --cb-grid-line-color: rgba(30, 41, 59, 0.05);
+  --cb-grid-image:
+    linear-gradient(to right, var(--cb-grid-line-color) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--cb-grid-line-color) 1px, transparent 1px);
+
+  --cb-shadow-panel: inset 0 2px 0 var(--cb-border-hi), inset 0 -2px 0 #e7dec0, 4px 4px 0 var(--cb-border-lo);
+  --cb-shadow-card: 3px 3px 0 var(--cb-border-lo);
+  --cb-shadow-btn: 2px 2px 0 var(--cb-border-lo);
+  --cb-shadow-dialog: inset 0 2px 0 var(--cb-border-hi), 0 0 0 2px var(--cb-border-lo), 6px 6px 0 var(--cb-border-lo);
+  --cb-shadow-inset: inset 2px 2px 0 #e7dec0;
+
+  --cb-primary-solid: #15803d;
+  --cb-primary-solid-fg: #ffffff;
+  --cb-primary-bg: #dcfce7;
+  --cb-primary-fg: #14532d;
+  --cb-primary-border: #15803d;
+
+  --cb-info-solid: #2563eb;
+  --cb-info-solid-fg: #ffffff;
+  --cb-info-bg: #dbeafe;
+  --cb-info-fg: #1e3a8a;
+  --cb-info-border: #1d4ed8;
+
+  --cb-warn-solid: #f59e0b;
+  --cb-warn-solid-fg: #1e293b;
+  --cb-warn-bg: #fef3c7;
+  --cb-warn-fg: #78350f;
+  --cb-warn-border: #b45309;
+
+  --cb-danger-solid: #dc2626;
+  --cb-danger-solid-fg: #ffffff;
+  --cb-danger-bg: #fee2e2;
+  --cb-danger-fg: #991b1b;
+  --cb-danger-border: #dc2626;
+
+  --cb-neutral-solid: #334155;
+  --cb-neutral-solid-fg: #ffffff;
+  --cb-neutral-bg: #e7dec0;
+  --cb-neutral-fg: #1e293b;
+  --cb-neutral-border: #475569;
+
+  --cb-chart-1: #15803d;
+  --cb-chart-2: #1d4ed8;
+  --cb-chart-3: #b45309;
+  --cb-chart-4: #b91c1c;
+  --cb-chart-5: #7c3aed;
+  --cb-chart-6: #0f766e;
+  --cb-chart-grid: rgba(30, 41, 59, 0.16);
+  --cb-chart-axis: #475569;
+}

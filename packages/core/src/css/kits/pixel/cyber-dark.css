@@ -1,0 +1,76 @@
+:root:where([data-cb-kit="pixel"]),
+.cb-scope:where([data-cb-kit="pixel"]),
+[data-cb-kit="pixel"][data-cb-theme="cyber-dark"] {
+  color-scheme: dark;
+
+  --cb-bg-stage: #060b14;
+  --cb-bg-deep: #080d17;
+  --cb-bg-panel: #0e1626;
+  --cb-bg-header: #132038;
+  --cb-bg-card: #111c30;
+  --cb-bg-hover: #172742;
+  --cb-bg-active: #1a2d4d;
+
+  --cb-border-steel: #33507a;
+  --cb-border-hi: #5b82b8;
+  --cb-border-lo: #04070e;
+  --cb-radius: 0px;
+
+  --cb-text: #e6f0ff;
+  --cb-text-bright: #f8fafc;
+  --cb-muted: #8fa8cc;
+  --cb-dim: #6c87ad;
+
+  --cb-scroll-thumb: #33507a;
+  --cb-scroll-track: #080d17;
+
+  --cb-grid-line-color: rgba(56, 189, 248, 0.045);
+  --cb-grid-image:
+    linear-gradient(to right, var(--cb-grid-line-color) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--cb-grid-line-color) 1px, transparent 1px);
+
+  --cb-shadow-panel: inset 0 2px 0 var(--cb-border-hi), inset 0 -2px 0 #09101d, 0 0 0 2px var(--cb-border-lo), 4px 4px 0 var(--cb-border-lo);
+  --cb-shadow-card: inset 0 1px 0 rgba(91, 130, 184, 0.35), 0 0 0 1px var(--cb-border-lo), 3px 3px 0 var(--cb-border-lo);
+  --cb-shadow-btn: inset 0 1px 0 rgba(255, 255, 255, 0.16), 2px 2px 0 var(--cb-border-lo);
+  --cb-shadow-dialog: inset 0 2px 0 rgba(56, 189, 248, 0.45), inset 0 -2px 0 #09101d, 0 0 0 2px var(--cb-border-lo), 6px 6px 0 rgba(4, 7, 14, 0.92);
+  --cb-shadow-inset: inset 2px 2px 0 var(--cb-border-lo);
+
+  --cb-primary-solid: #047857;
+  --cb-primary-solid-fg: #ffffff;
+  --cb-primary-bg: #0d3a2c;
+  --cb-primary-fg: #34f59a;
+  --cb-primary-border: #22c55e;
+
+  --cb-info-solid: #0369a1;
+  --cb-info-solid-fg: #ffffff;
+  --cb-info-bg: #0b2d3f;
+  --cb-info-fg: #38bdf8;
+  --cb-info-border: #0284c7;
+
+  --cb-warn-solid: #f59e0b;
+  --cb-warn-solid-fg: #080d17;
+  --cb-warn-bg: #2b1d07;
+  --cb-warn-fg: #fbbf24;
+  --cb-warn-border: #d97706;
+
+  --cb-danger-solid: #be123c;
+  --cb-danger-solid-fg: #ffffff;
+  --cb-danger-bg: #2b1521;
+  --cb-danger-fg: #fda4af;
+  --cb-danger-border: #e11d48;
+
+  --cb-neutral-solid: #33507a;
+  --cb-neutral-solid-fg: #f8fafc;
+  --cb-neutral-bg: #132038;
+  --cb-neutral-fg: #cbd5e1;
+  --cb-neutral-border: #33507a;
+
+  --cb-chart-1: #34f59a;
+  --cb-chart-2: #38bdf8;
+  --cb-chart-3: #fbbf24;
+  --cb-chart-4: #fda4af;
+  --cb-chart-5: #a78bfa;
+  --cb-chart-6: #2dd4bf;
+  --cb-chart-grid: rgba(91, 130, 184, 0.22);
+  --cb-chart-axis: #8fa8cc;
+}

@@ -1,0 +1,103 @@
+/* Cobham UI Core — Performance Level Overrides & Targeted Reduced Motion (Zero * wildcard) */
+
+/* Full mode: enable repeating 8px grid on static stage and dialog containers */
+[data-cb-perf="full"],
+.cb-perf-full {
+  --cb-stage-grid: var(--cb-grid-image);
+  --cb-dialog-grid: var(--cb-grid-image);
+}
+
+/* Balanced mode (default): grid only on outer stage; lighter single-step shadows */
+[data-cb-perf="balanced"],
+.cb-perf-balanced {
+  --cb-stage-grid: var(--cb-grid-image);
+  --cb-dialog-grid: none;
+  --cb-shadow-panel: 2px 2px 0 var(--cb-border-lo);
+  --cb-shadow-card: 2px 2px 0 var(--cb-border-lo);
+  --cb-shadow-btn: 2px 2px 0 var(--cb-border-lo);
+}
+
+/* Lite mode (WebGL overlays / 1000+ rows / low-spec VDI): zero gradients, zero shadows, zero motion */
+[data-cb-perf="lite"],
+.cb-perf-lite {
+  --cb-grid-image: none;
+  --cb-stage-grid: none;
+  --cb-dialog-grid: none;
+  --cb-shadow-panel: none;
+  --cb-shadow-card: none;
+  --cb-shadow-btn: none;
+  --cb-shadow-dialog: 0 0 0 2px var(--cb-border-lo);
+  --cb-shadow-inset: none;
+  --cb-transition-fast: 0ms;
+}
+
+[data-cb-perf="lite"] .cb-card,
+[data-cb-perf="lite"] .cb-btn,
+[data-cb-perf="lite"] .cb-tab,
+[data-cb-perf="lite"] .cb-switch-thumb,
+[data-cb-perf="lite"] .cb-progress-fill,
+[data-cb-perf="lite"] .cb-dropzone,
+[data-cb-perf="lite"] .cb-skeleton,
+[data-cb-perf="lite"] .cb-spinner,
+[data-cb-perf="lite"] .cb-motion,
+.cb-perf-lite .cb-card,
+.cb-perf-lite .cb-btn,
+.cb-perf-lite .cb-tab,
+.cb-perf-lite .cb-switch-thumb,
+.cb-perf-lite .cb-progress-fill,
+.cb-perf-lite .cb-dropzone,
+.cb-perf-lite .cb-skeleton,
+.cb-perf-lite .cb-spinner,
+.cb-perf-lite .cb-motion {
+  transition: none !important;
+  animation: none !important;
+}
+
+[data-cb-perf="lite"] .cb-btn:active:not(:disabled),
+.cb-perf-lite .cb-btn:active:not(:disabled) {
+  transform: none;
+}
+
+[data-cb-perf="lite"] .cb-panel,
+[data-cb-perf="lite"] .cb-card,
+[data-cb-perf="lite"] .cb-dialog,
+[data-cb-perf="lite"] .cb-drawer,
+[data-cb-perf="lite"] .cb-dropdown-menu,
+[data-cb-perf="lite"] .cb-table-row,
+[data-cb-perf="lite"] .cb-virtual-row,
+[data-cb-perf="lite"] .cb-toast,
+[data-cb-perf="lite"] .cb-tooltip,
+[data-cb-perf="lite"] .cb-popover,
+.cb-perf-lite .cb-panel,
+.cb-perf-lite .cb-card,
+.cb-perf-lite .cb-dialog,
+.cb-perf-lite .cb-drawer,
+.cb-perf-lite .cb-dropdown-menu,
+.cb-perf-lite .cb-table-row,
+.cb-perf-lite .cb-virtual-row,
+.cb-perf-lite .cb-toast,
+.cb-perf-lite .cb-tooltip,
+.cb-perf-lite .cb-popover {
+  contain: layout style paint;
+}
+
+/* Targeted reduced-motion: never uses universal * selector so host DOM is untouched */
+@media (prefers-reduced-motion: reduce) {
+  .cb-motion,
+  .cb-btn,
+  .cb-card,
+  .cb-tab,
+  .cb-switch-thumb,
+  .cb-progress-fill,
+  .cb-dropzone,
+  .cb-accordion-chevron,
+  .cb-pulse,
+  .cb-skeleton,
+  .cb-spinner,
+  .cb-drawer,
+  .cb-dialog {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

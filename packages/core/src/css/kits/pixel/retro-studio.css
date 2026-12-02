@@ -1,0 +1,74 @@
+[data-cb-kit="pixel"][data-cb-theme="retro-studio"] {
+  color-scheme: light;
+
+  --cb-bg-stage: #dfe4ea;
+  --cb-bg-deep: #cfd7e3;
+  --cb-bg-panel: #f3f5f8;
+  --cb-bg-header: #cfd7e3;
+  --cb-bg-card: #f8fafc;
+  --cb-bg-hover: #e2e8f0;
+  --cb-bg-active: #d5dde8;
+
+  --cb-border-steel: #2d3748;
+  --cb-border-hi: #ffffff;
+  --cb-border-lo: #1f2937;
+  --cb-radius: 0px;
+
+  --cb-text: #111827;
+  --cb-text-bright: #030712;
+  --cb-muted: #374151;
+  --cb-dim: #4b5563;
+
+  --cb-scroll-thumb: #4b5563;
+  --cb-scroll-track: #cfd7e3;
+
+  --cb-grid-line-color: rgba(15, 23, 42, 0.045);
+  --cb-grid-image:
+    linear-gradient(to right, var(--cb-grid-line-color) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--cb-grid-line-color) 1px, transparent 1px);
+
+  --cb-shadow-panel: inset 2px 2px 0 var(--cb-border-hi), inset -2px -2px 0 #b8c2d1, 4px 4px 0 var(--cb-border-lo);
+  --cb-shadow-card: inset 1px 1px 0 var(--cb-border-hi), 3px 3px 0 var(--cb-border-lo);
+  --cb-shadow-btn: inset 1px 1px 0 var(--cb-border-hi), 2px 2px 0 var(--cb-border-lo);
+  --cb-shadow-dialog: inset 2px 2px 0 var(--cb-border-hi), 0 0 0 2px var(--cb-border-lo), 6px 6px 0 var(--cb-border-lo);
+  --cb-shadow-inset: inset 2px 2px 0 #cbd5e1;
+
+  --cb-primary-solid: #0f766e;
+  --cb-primary-solid-fg: #ffffff;
+  --cb-primary-bg: #ccfbf1;
+  --cb-primary-fg: #115e59;
+  --cb-primary-border: #0f766e;
+
+  --cb-info-solid: #4338ca;
+  --cb-info-solid-fg: #ffffff;
+  --cb-info-bg: #e0e7ff;
+  --cb-info-fg: #3730a3;
+  --cb-info-border: #4338ca;
+
+  --cb-warn-solid: #f59e0b;
+  --cb-warn-solid-fg: #111827;
+  --cb-warn-bg: #ffedd5;
+  --cb-warn-fg: #9a3412;
+  --cb-warn-border: #c2410c;
+
+  --cb-danger-solid: #b91c1c;
+  --cb-danger-solid-fg: #ffffff;
+  --cb-danger-bg: #fee2e2;
+  --cb-danger-fg: #991b1b;
+  --cb-danger-border: #b91c1c;
+
+  --cb-neutral-solid: #374151;
+  --cb-neutral-solid-fg: #ffffff;
+  --cb-neutral-bg: #e5e9f0;
+  --cb-neutral-fg: #1f2937;
+  --cb-neutral-border: #4b5563;
+
+  --cb-chart-1: #0f766e;
+  --cb-chart-2: #4338ca;
+  --cb-chart-3: #c2410c;
+  --cb-chart-4: #b91c1c;
+  --cb-chart-5: #6d28d9;
+  --cb-chart-6: #0369a1;
+  --cb-chart-grid: rgba(45, 55, 72, 0.16);
+  --cb-chart-axis: #374151;
+}
