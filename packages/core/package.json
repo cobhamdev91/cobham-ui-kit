@@ -15,6 +15,7 @@
       "import": "./dist/index.js"
     },
     "./core.css": "./dist/core.css",
+    "./perf.css": "./dist/perf.css",
     "./kits/pixel.css": "./dist/kits/pixel.css",
     "./fonts.css": "./dist/fonts.css",
     "./bundles/pixel-standalone.css": "./dist/bundles/pixel-standalone.css",

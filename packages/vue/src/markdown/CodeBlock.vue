@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, watch, type HTMLAttributes } from 'vue';
 import { cn } from '@/lib/cn';
 import type { PerfProp } from '@/provider/context';
+import { usePerf } from '@/provider/usePerf';
 import Badge from '@/components/data/Badge.vue';
 import CopyButton from '@/components/actions/CopyButton.vue';
 import { highlightCode, renderSanitizedIntoElement } from './sanitize';
@@ -26,6 +27,7 @@ const props = withDefaults(defineProps<CodeBlockProps>(), {
   perf: 'inherit',
 });
 
+const { perfClass } = usePerf(() => props.perf);
 const codeElRef = ref<HTMLElement | null>(null);
 const highlighted = computed(() => highlightCode(props.code, props.language));
 
@@ -38,7 +40,7 @@ watch(highlighted, syncCodeDom);
 </script>
 
 <template>
-  <figure :class="cn('cb-panel-recessed overflow-hidden border border-cb-border', $props.class)">
+  <figure :class="cn('cb-panel-recessed overflow-hidden border border-cb-border', perfClass, $props.class)">
     <header class="flex items-center justify-between gap-2 border-b border-cb-border bg-cb-header px-3 py-1.5">
       <div class="flex min-w-0 items-center gap-2">
         <span v-if="filename" class="cb-mono truncate text-xs font-semibold text-cb-text-bright">

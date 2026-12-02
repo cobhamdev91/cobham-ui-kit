@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import type { HTMLAttributes } from 'vue';
+import { inject, type HTMLAttributes } from 'vue';
 import { TooltipContent, TooltipPortal, TooltipProvider, TooltipRoot, TooltipTrigger } from 'reka-ui';
 import { cn } from '@/lib/cn';
-import type { PerfProp } from '@/provider/context';
+import { TOOLTIP_PROVIDER_CTX_KEY, type PerfProp } from '@/provider/context';
 import { usePerf } from '@/provider/usePerf';
 
 /**
@@ -33,6 +33,7 @@ const props = withDefaults(defineProps<TooltipProps>(), {
   perf: 'inherit',
 });
 
+const hasAncestorProvider = inject(TOOLTIP_PROVIDER_CTX_KEY, false);
 const { isLite, perfClass } = usePerf(() => props.perf);
 </script>
 
@@ -45,8 +46,22 @@ const { isLite, perfClass } = usePerf(() => props.perf);
   >
     <slot />
   </span>
+  <TooltipRoot v-else-if="hasAncestorProvider" :delay-duration="delayMs">
+    <TooltipTrigger as-child>
+      <slot />
+    </TooltipTrigger>
+    <TooltipPortal :to="teleportTo || undefined" :disabled="teleportTo === false">
+      <TooltipContent
+        :side="side"
+        :side-offset="6"
+        :class="cn('cb-panel cb-contain z-50 border border-cb-border-hi px-2 py-1 text-xs text-cb-text-bright', perfClass, props.class)"
+      >
+        {{ text }}
+      </TooltipContent>
+    </TooltipPortal>
+  </TooltipRoot>
   <TooltipProvider v-else :delay-duration="delayMs">
-    <TooltipRoot>
+    <TooltipRoot :delay-duration="delayMs">
       <TooltipTrigger as-child>
         <slot />
       </TooltipTrigger>

@@ -52,6 +52,7 @@ export const DEFAULT_MESSAGES_VI: CobhamMessages = {
   rowsPerPage: 'Số dòng/trang',
   noColumnsData: 'Không có dòng dữ liệu nào',
   loadMore: 'Tải thêm',
+  replyPlaceholder: 'Viết phản hồi...',
 };
 
 /** Default English message dictionary for UI Kit components. */
@@ -106,6 +107,7 @@ export const DEFAULT_MESSAGES_EN: CobhamMessages = {
   rowsPerPage: 'Rows per page',
   noColumnsData: 'No rows available',
   loadMore: 'Load more',
+  replyPlaceholder: 'Write a reply...',
 };
 
 /**

@@ -1,6 +1,6 @@
-:root:where([data-cb-kit="pixel"]),
-.cb-scope:where([data-cb-kit="pixel"]),
-[data-cb-kit="pixel"][data-cb-theme="cyber-dark"] {
+:where(:root[data-cb-kit="pixel"]),
+:where(.cb-scope[data-cb-kit="pixel"]),
+:where([data-cb-kit="pixel"][data-cb-theme="cyber-dark"]) {
   color-scheme: dark;
 
   --cb-bg-stage: #060b14;

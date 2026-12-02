@@ -82,7 +82,7 @@ const slices = computed(() => {
           cy="50"
           :r="radius"
           fill="none"
-          stroke="var(--cb-border)"
+          stroke="var(--cb-border-steel)"
           :stroke-width="thickness"
         />
         <circle

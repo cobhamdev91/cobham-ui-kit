@@ -68,7 +68,7 @@ const bars = computed(() => {
       class="w-full border border-cb-border bg-cb-deep"
       :style="{ height: `${height}px` }"
     >
-      <line x1="0" y1="90" x2="100" y2="90" stroke="var(--cb-border)" stroke-width="0.6" />
+      <line x1="0" y1="90" x2="100" y2="90" stroke="var(--cb-border-steel)" stroke-width="0.6" />
       <rect
         v-for="(bar, idx) in bars"
         :key="`${bar.label}-${idx}`"

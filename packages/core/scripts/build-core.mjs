@@ -84,16 +84,17 @@ async function main() {
     },
   });
 
-  // 3. Emit TypeScript declarations
+  // 3. Emit TypeScript declarations (excluding test suites)
   const tscBin = path.resolve(pkgRoot, '..', '..', 'node_modules', '.bin', 'tsc');
-  await execFileAsync(tscBin, ['--emitDeclarationOnly', '--outDir', distDir], { cwd: pkgRoot });
+  await execFileAsync(tscBin, ['-p', 'tsconfig.build.json'], { cwd: pkgRoot });
 
-  // 4. Emit CSS modules and standalone bundle
+  // 4. Emit CSS modules and standalone bundle (perf.css trails kit rules to win cascade cleanly)
   const baseCss = await fs.readFile(path.join(srcCssDir, 'base.css'), 'utf8');
   const primitivesCss = await fs.readFile(path.join(srcCssDir, 'primitives.css'), 'utf8');
   const perfCss = await fs.readFile(path.join(srcCssDir, 'perf.css'), 'utf8');
   const coreCss = `${baseCss}\n${primitivesCss}\n${perfCss}\n`;
   await fs.writeFile(path.join(distDir, 'core.css'), coreCss, 'utf8');
+  await fs.writeFile(path.join(distDir, 'perf.css'), perfCss, 'utf8');
 
   const pixelCss = await inlineCssImports(path.join(srcCssDir, 'kits', 'pixel', 'index.css'));
   await fs.mkdir(path.join(distDir, 'kits'), { recursive: true });
@@ -102,7 +103,7 @@ async function main() {
   await fs.mkdir(path.join(distDir, 'bundles'), { recursive: true });
   await fs.writeFile(
     path.join(distDir, 'bundles', 'pixel-standalone.css'),
-    `${coreCss}\n${pixelCss}\n`,
+    `${baseCss}\n${primitivesCss}\n${pixelCss}\n${perfCss}\n`,
     'utf8',
   );
 

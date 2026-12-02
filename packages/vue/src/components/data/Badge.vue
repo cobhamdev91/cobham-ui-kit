@@ -18,6 +18,7 @@ const badgeVariants = cva('cb-badge', {
   },
 });
 
+/** CVA variant type extracted from {@link badgeVariants}. */
 export type BadgeVariants = VariantProps<typeof badgeVariants>;
 
 /**

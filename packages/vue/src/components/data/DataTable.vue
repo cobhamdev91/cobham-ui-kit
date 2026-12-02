@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="TRow extends object = Record<string, unknown>">
-import { computed, ref, toRef, type HTMLAttributes } from 'vue';
+import { computed, ref, toRef, watch, type HTMLAttributes } from 'vue';
 import { cn } from '@/lib/cn';
 import type { PerfProp } from '@/provider/context';
 import { usePerf } from '@/provider/usePerf';
@@ -111,13 +111,28 @@ const sortedRows = computed(() => {
   });
 });
 
+const desktopScrollRef = ref<HTMLElement | null>(null);
+const mobileScrollRef = ref<HTMLElement | null>(null);
+
 const { totalHeight, visibleRange, offsetTop } = useVirtualSlice({
   totalCount: toRef(() => sortedRows.value.length),
-  itemHeight: props.rowHeight,
+  itemHeight: toRef(() => props.rowHeight),
   containerHeight: toRef(() => props.containerHeight),
   scrollTop,
   overscan: 4,
 });
+
+watch(
+  () => [sortedRows.value.length, props.rowHeight, props.containerHeight] as const,
+  ([count, rh, ch]) => {
+    const maxScroll = Math.max(0, count * rh - ch);
+    if (scrollTop.value > maxScroll) {
+      scrollTop.value = maxScroll;
+      if (desktopScrollRef.value) desktopScrollRef.value.scrollTop = maxScroll;
+      if (mobileScrollRef.value) mobileScrollRef.value.scrollTop = maxScroll;
+    }
+  },
+);
 
 const renderedRows = computed(() => {
   if (!props.virtualize) return sortedRows.value;
@@ -128,13 +143,17 @@ const selectedSet = computed(() => new Set(props.selectedKeys));
 const allSelected = computed(
   () =>
     sortedRows.value.length > 0 &&
-    sortedRows.value.every((row) => selectedSet.value.has(getRowId(row))),
+    sortedRows.value.every((row, idx) => selectedSet.value.has(getRowId(row, idx))),
 );
 
 function getRowId(row: TRow, fallbackIndex?: number): string | number {
   const raw = (row as Record<string, unknown>)[props.rowKey];
   if (typeof raw === 'string' || typeof raw === 'number') return raw;
   return fallbackIndex ?? JSON.stringify(row);
+}
+
+function getGlobalIndex(localIdx: number): number {
+  return props.virtualize ? visibleRange.value.start + localIdx : localIdx;
 }
 
 function getCellValue(row: TRow, key: string): unknown {
@@ -152,8 +171,8 @@ function toggleSort(col: DataTableColumn): void {
   emit('update:sort', next);
 }
 
-function toggleRow(row: TRow): void {
-  const id = getRowId(row);
+function toggleRow(row: TRow, globalIdx: number): void {
+  const id = getRowId(row, globalIdx);
   const next = selectedSet.value.has(id)
     ? props.selectedKeys.filter((k) => k !== id)
     : [...props.selectedKeys, id];
@@ -186,6 +205,7 @@ function onScroll(event: Event): void {
 
     <template v-else>
       <div
+        ref="desktopScrollRef"
         :class="cn('cb-scroll overflow-auto', responsiveCards ? 'hidden md:block' : 'block')"
         :style="virtualize ? { maxHeight: `${containerHeight}px` } : undefined"
         @scroll="virtualize ? onScroll($event) : undefined"
@@ -236,7 +256,7 @@ function onScroll(event: Event): void {
             <tbody :style="virtualize ? { transform: `translateY(${offsetTop}px)` } : undefined">
               <tr
                 v-for="(row, rIdx) in renderedRows"
-                :key="String(getRowId(row, rIdx))"
+                :key="String(getRowId(row, getGlobalIndex(rIdx)))"
                 data-testid="cb-table-row"
                 :class="cn('cb-table-row cb-contain', virtualize ? 'cb-virtual-row' : undefined)"
                 :style="virtualize ? { height: `${rowHeight}px` } : undefined"
@@ -246,8 +266,8 @@ function onScroll(event: Event): void {
                   <input
                     :data-testid="`cb-table-row-select-${rIdx}`"
                     type="checkbox"
-                    :checked="selectedSet.has(getRowId(row, rIdx))"
-                    @change="toggleRow(row)"
+                    :checked="selectedSet.has(getRowId(row, getGlobalIndex(rIdx)))"
+                    @change="toggleRow(row, getGlobalIndex(rIdx))"
                   />
                 </td>
                 <td
@@ -275,18 +295,28 @@ function onScroll(event: Event): void {
         </div>
       </div>
 
-      <div v-if="responsiveCards" class="flex flex-col gap-2 p-2 md:hidden">
-        <div
-          v-for="(row, rIdx) in renderedRows"
-          :key="`card-${String(getRowId(row, rIdx))}`"
-          class="cb-card cb-contain p-3"
-          @click="emit('row-click', row)"
-        >
-          <div v-for="col in columns" :key="col.key" class="flex items-center justify-between gap-2 py-0.5 text-xs">
-            <span class="text-cb-muted">{{ col.label }}</span>
-            <span :class="col.mono ? 'cb-mono text-cb-text-bright' : 'text-cb-text'">
-              {{ getCellValue(row, col.key) }}
-            </span>
+      <div
+        v-if="responsiveCards"
+        ref="mobileScrollRef"
+        class="cb-scroll overflow-y-auto p-2 md:hidden"
+        :style="virtualize ? { maxHeight: `${containerHeight}px` } : undefined"
+        @scroll="virtualize ? onScroll($event) : undefined"
+      >
+        <div :style="virtualize ? { minHeight: `${totalHeight}px`, position: 'relative' } : undefined">
+          <div class="flex flex-col gap-2" :style="virtualize ? { transform: `translateY(${offsetTop}px)` } : undefined">
+            <div
+              v-for="(row, rIdx) in renderedRows"
+              :key="`card-${String(getRowId(row, getGlobalIndex(rIdx)))}`"
+              class="cb-card cb-contain p-3"
+              @click="emit('row-click', row)"
+            >
+              <div v-for="col in columns" :key="col.key" class="flex items-center justify-between gap-2 py-0.5 text-xs">
+                <span class="text-cb-muted">{{ col.label }}</span>
+                <span :class="col.mono ? 'cb-mono text-cb-text-bright' : 'text-cb-text'">
+                  {{ getCellValue(row, col.key) }}
+                </span>
+              </div>
+            </div>
           </div>
         </div>
       </div>

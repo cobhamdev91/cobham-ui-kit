@@ -159,7 +159,10 @@ export function applyThemeState(
   if (options.broadcast !== false && typeof BroadcastChannel !== 'undefined') {
     try {
       const ch = new BroadcastChannel(options.channelName ?? DEFAULT_SYNC_CHANNEL);
-      const envelope: SyncEnvelope = { senderId: INSTANCE_SENDER_ID, state: resolved };
+      const envelope: SyncEnvelope = {
+        senderId: options.senderId ?? INSTANCE_SENDER_ID,
+        state: resolved,
+      };
       ch.postMessage(envelope);
       const timer = setTimeout(() => {
         try {
@@ -180,23 +183,39 @@ export function applyThemeState(
 }
 
 /**
+ * Options controlling `BroadcastChannel` listener deduplication.
+ */
+export interface ThemeSyncSubscribeOptions {
+  /** Local emitter identifier ignored when `ignoreSelf` is enabled. */
+  senderId?: string;
+  /** Ignore broadcasts originating from the matching `senderId` (`true` default). */
+  ignoreSelf?: boolean;
+}
+
+/**
  * Subscribe to theme state updates emitted via `BroadcastChannel`.
  *
  * @param listener Callback invoked whenever another window or target emits a `ThemeState`.
  * @param channelName Optional BroadcastChannel name override.
+ * @param options Deduplication options preventing in-tab self-echo loops.
  * @returns Cleanup unsubscribe function.
  */
 export function subscribeThemeSync(
   listener: (state: ThemeState) => void,
   channelName = DEFAULT_SYNC_CHANNEL,
+  options: ThemeSyncSubscribeOptions = {},
 ): () => void {
   if (typeof BroadcastChannel === 'undefined') {
     return () => {};
   }
+  const ignoreSelf = options.ignoreSelf ?? true;
   try {
     const channel = new BroadcastChannel(channelName);
     const handler = (event: MessageEvent<unknown>): void => {
       const envelope = event.data as Partial<SyncEnvelope> | null;
+      if (ignoreSelf && options.senderId && envelope?.senderId === options.senderId) {
+        return;
+      }
       const data = envelope?.state ?? (event.data as Partial<ThemeState> | null);
       if (
         data &&

@@ -1,4 +1,4 @@
-[data-cb-kit="pixel"][data-cb-theme="cyber-light"] {
+:where([data-cb-kit="pixel"][data-cb-theme="cyber-light"]) {
   color-scheme: light;
 
   --cb-bg-stage: #ebf1fa;

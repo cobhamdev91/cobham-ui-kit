@@ -34,6 +34,7 @@ const buttonVariants = cva('cb-btn', {
   },
 });
 
+/** CVA variant type extracted from {@link buttonVariants}. */
 export type ButtonVariants = VariantProps<typeof buttonVariants>;
 
 /**

@@ -156,6 +156,17 @@ describe('Wave 2A: Select, Combobox, SplitButton, DropdownMenu', () => {
     await combo.find('input').setValue('rust');
     await combo.find('input').trigger('keydown', { key: 'Enter' });
     expect(combo.emitted('update:modelValue')?.slice(-1)[0]).toEqual(['rust']);
+
+    // Virtualized Combobox keeps rendered options bounded when passed 500 items
+    const largeCombo = mount(Combobox, {
+      props: {
+        modelValue: '',
+        virtualizeThreshold: 40,
+        options: Array.from({ length: 500 }, (_, i) => ({ value: `v-${i}`, label: `Item ${i}` })),
+      },
+    });
+    await largeCombo.find('input').trigger('focus');
+    expect(largeCombo.findAll('[role="option"]').length).toBeLessThan(30);
   });
 
   it('triggers SplitButton primary & dropdown menu items and DropdownMenu shortcuts', async () => {

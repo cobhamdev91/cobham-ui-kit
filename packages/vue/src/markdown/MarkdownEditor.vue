@@ -2,6 +2,7 @@
 import { computed, ref, type HTMLAttributes } from 'vue';
 import { cn } from '@/lib/cn';
 import type { PerfProp } from '@/provider/context';
+import { usePerf } from '@/provider/usePerf';
 import { useCobhamI18n } from '@/provider/useCobhamI18n';
 import Button from '@/components/actions/Button.vue';
 import MarkdownPreview from './MarkdownPreview.vue';
@@ -46,6 +47,7 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useCobhamI18n();
+const { perfClass } = usePerf(() => props.perf);
 const internalMode = ref<MarkdownEditorMode>('write');
 const activeMode = computed<MarkdownEditorMode>(() => props.mode ?? internalMode.value);
 
@@ -61,7 +63,7 @@ function wrapSelection(prefix: string, suffix = prefix): void {
 </script>
 
 <template>
-  <section :class="cn('cb-panel flex flex-col overflow-hidden border border-cb-border', $props.class)">
+  <section :class="cn('cb-panel flex flex-col overflow-hidden border border-cb-border', perfClass, $props.class)">
     <header class="flex flex-wrap items-center justify-between gap-2 border-b border-cb-border bg-cb-header px-3 py-2">
       <div class="flex items-center gap-1">
         <Button
@@ -94,13 +96,13 @@ function wrapSelection(prefix: string, suffix = prefix): void {
       </div>
 
       <div v-if="activeMode !== 'preview'" class="flex items-center gap-1">
-        <Button variant="ghost" size="xs" :disabled="disabled" :perf="perf" @click="wrapSelection('**', '**')">
+        <Button variant="ghost" size="xs" aria-label="Bold" :disabled="disabled" :perf="perf" @click="wrapSelection('**', '**')">
           B
         </Button>
-        <Button variant="ghost" size="xs" :disabled="disabled" :perf="perf" @click="wrapSelection('_', '_')">
+        <Button variant="ghost" size="xs" aria-label="Italic" :disabled="disabled" :perf="perf" @click="wrapSelection('_', '_')">
           I
         </Button>
-        <Button variant="ghost" size="xs" :disabled="disabled" :perf="perf" @click="wrapSelection('`', '`')">
+        <Button variant="ghost" size="xs" aria-label="Inline code" :disabled="disabled" :perf="perf" @click="wrapSelection('`', '`')">
           `
         </Button>
       </div>

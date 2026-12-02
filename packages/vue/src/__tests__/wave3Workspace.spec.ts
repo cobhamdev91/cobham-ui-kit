@@ -79,6 +79,20 @@ describe('Wave 3A: VirtualList & DataTable', () => {
 
     await wrapper.find('[data-testid="cb-table-row-select-0"]').trigger('change');
     expect(wrapper.emitted('update:selectedKeys')?.[0]).toBeTruthy();
+
+    // Rows missing default `id` field must track checkbox selection consistently without key mismatch
+    const noIdTable = mount(DataTable, {
+      props: {
+        columns: [{ key: 'title', label: 'Title' }],
+        rows: [{ title: 'Alpha' }, { title: 'Beta' }],
+        selectable: true,
+        selectedKeys: [],
+      },
+    });
+    await noIdTable.find('[data-testid="cb-table-row-select-1"]').trigger('change');
+    expect(noIdTable.emitted('update:selectedKeys')?.[0]).toEqual([[1]]);
+    await noIdTable.setProps({ selectedKeys: [0, 1] });
+    expect((noIdTable.find('[data-testid="cb-table-select-all"]').element as HTMLInputElement).checked).toBe(true);
   });
 });
 

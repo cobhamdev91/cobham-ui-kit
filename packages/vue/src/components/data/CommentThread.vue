@@ -88,7 +88,7 @@ function submitReply(): void {
       <textarea
         v-model="draft"
         rows="2"
-        :placeholder="placeholder ?? t('addTagPlaceholder')"
+        :placeholder="placeholder ?? t('replyPlaceholder')"
         class="cb-textarea w-full text-xs"
       />
       <div class="flex justify-end">

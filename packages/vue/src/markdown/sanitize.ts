@@ -136,13 +136,28 @@ function stripAsciiControls(raw: string): string {
 function isSafeUri(uri: string, allowDataImage: boolean): boolean {
   const normalized = stripAsciiControls(uri).toLowerCase();
   if (!normalized) return true;
-  if (normalized.startsWith('javascript:') || normalized.startsWith('vbscript:')) {
-    return false;
+  // Relative or anchor paths (no explicit scheme before first slash/query/fragment)
+  if (
+    normalized.startsWith('#') ||
+    normalized.startsWith('/') ||
+    normalized.startsWith('./') ||
+    normalized.startsWith('../')
+  ) {
+    return true;
   }
-  if (normalized.startsWith('data:')) {
-    return allowDataImage && /^data:image\/(?:png|jpeg|gif|webp);base64,/.test(normalized);
+  const colonIdx = normalized.indexOf(':');
+  const slashIdx = normalized.search(/[/?#]/);
+  if (colonIdx === -1 || (slashIdx !== -1 && colonIdx > slashIdx)) {
+    return true;
   }
-  return true;
+  const scheme = normalized.slice(0, colonIdx);
+  if (scheme === 'https' || scheme === 'http' || scheme === 'mailto' || scheme === 'tel') {
+    return true;
+  }
+  if (allowDataImage && scheme === 'data') {
+    return /^data:image\/(?:png|jpeg|gif|webp);base64,/.test(normalized);
+  }
+  return false;
 }
 
 function enforceElementAllowlist(
@@ -172,7 +187,12 @@ function enforceElementAllowlist(
       if (!isSafeUri(rawSrc, true)) {
         el.removeAttribute('src');
       } else if (rawSrc && options.resolveImageSrc) {
-        el.setAttribute('src', options.resolveImageSrc(rawSrc));
+        const resolved = options.resolveImageSrc(rawSrc);
+        if (isSafeUri(resolved, true)) {
+          el.setAttribute('src', resolved);
+        } else {
+          el.removeAttribute('src');
+        }
       }
       el.setAttribute('loading', 'lazy');
     }
@@ -198,7 +218,13 @@ function sanitizeViaDomAllowlist(
   options: SanitizeMarkdownOptions = {},
 ): string {
   if (typeof DOMParser === 'undefined') {
-    return html.replace(/<script[\s\S]*?<\/script>/gi, '');
+    // Fail closed when no DOM parser is available (e.g. non-browser SSR): never emit raw HTML tags
+    return html
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
   const doc = new DOMParser().parseFromString(html, 'text/html');
   enforceElementAllowlist(doc.body, allowedTags, allowedAttrs, options);

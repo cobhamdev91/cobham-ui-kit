@@ -75,7 +75,7 @@ async function main() {
     execFileSync('tar', ['-xzf', path.join(RELEASE_DIR, coreTgz), '-C', coreInstallDir, '--strip-components=1']);
     execFileSync('tar', ['-xzf', path.join(RELEASE_DIR, vueTgz), '-C', vueInstallDir, '--strip-components=1']);
 
-    // Assert zero workspace:* leakage inside packaged manifests
+    // Assert zero workspace:* leakage inside packaged manifests and clean .d.ts files
     for (const pkgPath of [path.join(coreInstallDir, 'package.json'), path.join(vueInstallDir, 'package.json')]) {
       const manifestRaw = await fs.readFile(pkgPath, 'utf8');
       if (manifestRaw.includes('workspace:')) {
@@ -83,10 +83,52 @@ async function main() {
       }
     }
 
-    // Write standalone Vite + Vue 3 + Tailwind v4 consumer app
+    const walkFiles = async (dir) => {
+      const entries = await fs.readdir(dir, { withFileTypes: true });
+      const out = [];
+      for (const entry of entries) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) out.push(...(await walkFiles(full)));
+        else out.push(full);
+      }
+      return out;
+    };
+    const coreDistFiles = await walkFiles(path.join(coreInstallDir, 'dist'));
+    if (coreDistFiles.some((f) => f.includes('__tests__') || f.endsWith('.spec.d.ts'))) {
+      throw new Error('Packaged @cobham/ui-core contains leaked test declaration artifacts');
+    }
+    const vueDtsFiles = (await walkFiles(path.join(vueInstallDir, 'dist'))).filter((f) =>
+      f.endsWith('.d.ts'),
+    );
+    for (const dts of vueDtsFiles) {
+      const content = await fs.readFile(dts, 'utf8');
+      if (/['"]@\//.test(content)) {
+        throw new Error(`Unresolved @/ alias found in packaged declaration: ${path.relative(vueInstallDir, dts)}`);
+      }
+    }
+
+    // Write standalone TypeScript + Vite + Vue 3 + Tailwind v4 consumer app
     await fs.writeFile(
       path.join(tmpRoot, 'package.json'),
       JSON.stringify({ name: 'pack-smoke-consumer', private: true, type: 'module' }, null, 2),
+    );
+    await fs.writeFile(
+      path.join(tmpRoot, 'tsconfig.json'),
+      JSON.stringify(
+        {
+          compilerOptions: {
+            target: 'ES2022',
+            module: 'ESNext',
+            moduleResolution: 'bundler',
+            strict: true,
+            skipLibCheck: true,
+            noEmit: true,
+          },
+          include: ['App.vue', 'main.ts'],
+        },
+        null,
+        2,
+      ),
     );
     await fs.writeFile(
       path.join(tmpRoot, 'vite.config.mjs'),
@@ -98,7 +140,7 @@ async function main() {
     );
     await fs.writeFile(
       path.join(tmpRoot, 'index.html'),
-      '<!doctype html><html><body><div id="app"></div><script type="module" src="/main.js"></script></body></html>',
+      '<!doctype html><html><body><div id="app"></div><script type="module" src="/main.ts"></script></body></html>',
     );
     await fs.writeFile(
       path.join(tmpRoot, 'style.css'),
@@ -107,14 +149,14 @@ async function main() {
     await fs.writeFile(
       path.join(tmpRoot, 'App.vue'),
       [
-        '<script setup>',
-        "import { Button, DropdownFilter, Tabs, CobhamUiProvider } from '@cobham/ui-vue';",
+        '<script setup lang="ts">',
+        "import { Button, DropdownFilter, Tabs, CobhamUiProvider, type TabItem } from '@cobham/ui-vue';",
         "import { MarkdownPreview } from '@cobham/ui-vue/markdown';",
-        "import { KanbanBoard } from '@cobham/ui-vue/kanban';",
+        "import { KanbanBoard, type KanbanColumn } from '@cobham/ui-vue/kanban';",
         "import { ChartCard, PixelBarChart } from '@cobham/ui-vue/charts';",
         "const options = [{ value: 'ok', label: 'OK' }];",
-        "const tabs = [{ value: 'a', label: 'Tab A' }];",
-        "const cols = [{ id: 'c1', title: 'Col', cards: [] }];",
+        "const tabs: TabItem[] = [{ value: 'a', label: 'Tab A' }];",
+        "const cols: KanbanColumn[] = [{ id: 'c1', title: 'Col', cards: [] }];",
         "const bars = [{ label: 'FPS', value: 60 }];",
         '</script>',
         '<template>',
@@ -130,11 +172,17 @@ async function main() {
       ].join('\n'),
     );
     await fs.writeFile(
-      path.join(tmpRoot, 'main.js'),
+      path.join(tmpRoot, 'main.ts'),
       "import { createApp } from 'vue';\nimport './style.css';\nimport App from './App.vue';\ncreateApp(App).mount('#app');\n",
     );
 
-    // Run Vite production build inside consumer directory
+    // Run vue-tsc typecheck + Vite production build inside consumer directory
+    const vueTscBin = path.join(ROOT_DIR, 'node_modules', '.bin', 'vue-tsc');
+    execFileSync(vueTscBin, ['--noEmit'], {
+      cwd: tmpRoot,
+      stdio: 'pipe',
+    });
+
     const viteBin = path.join(ROOT_DIR, 'node_modules', '.bin', 'vite');
     execFileSync(viteBin, ['build', '--config', 'vite.config.mjs'], {
       cwd: tmpRoot,

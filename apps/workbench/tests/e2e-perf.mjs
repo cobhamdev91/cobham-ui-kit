@@ -228,9 +228,17 @@ async function main() {
     const fullMetrics = await measureFrames(page, 20);
 
     await page.getByTestId('wb-stress-perf-lite').click();
-    const perfAttr = await page.evaluate(() => document.documentElement.dataset.cbPerf);
-    if (perfAttr !== 'lite') {
-      throw new Error(`Expected data-cb-perf="lite", got ${perfAttr}`);
+    const perfCheck = await page.evaluate(() => {
+      const perf = document.documentElement.dataset.cbPerf;
+      const card = document.querySelector('.cb-card');
+      const boxShadow = card ? getComputedStyle(card).boxShadow : '';
+      return { perf, boxShadow };
+    });
+    if (perfCheck.perf !== 'lite') {
+      throw new Error(`Expected data-cb-perf="lite", got ${perfCheck.perf}`);
+    }
+    if (perfCheck.boxShadow !== 'none') {
+      throw new Error(`Expected computed box-shadow "none" in lite perf mode, got ${perfCheck.boxShadow}`);
     }
     const liteMetrics = await measureFrames(page, 20);
 

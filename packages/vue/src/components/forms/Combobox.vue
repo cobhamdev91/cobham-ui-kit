@@ -6,12 +6,13 @@ import { usePerf } from '@/provider/usePerf';
 import { useCobhamI18n } from '@/provider/useCobhamI18n';
 import { useFloatingPosition } from '@/composables/useFloatingPosition';
 import { useRovingFocus } from '@/composables/useRovingFocus';
+import { useVirtualSlice } from '@/composables/useVirtualSlice';
 import { useClickOutside } from '@/composables/useClickOutside';
 import PixelIcon from '@/components/foundations/PixelIcon.vue';
 import type { SelectOption } from './Select.vue';
 
 /**
- * Props accepted by the searchable {@link Combobox}.
+ * Props accepted by the searchable, virtualizable {@link Combobox}.
  */
 export interface ComboboxProps {
   /** Selected or typed value (`v-model`). */
@@ -24,6 +25,12 @@ export interface ComboboxProps {
   creatable?: boolean;
   /** Show inline clear button when non-empty. */
   clearable?: boolean;
+  /** Maximum visible rows in the listbox (`8` default). */
+  maxVisibleRows?: number;
+  /** Fixed row height in pixels (`34` default). */
+  rowHeight?: number;
+  /** Threshold at or above which listbox items use virtual slicing (`40` default). */
+  virtualizeThreshold?: number;
   /** Disable input. */
   disabled?: boolean;
   /** Mark invalid state. */
@@ -40,6 +47,9 @@ const props = withDefaults(defineProps<ComboboxProps>(), {
   modelValue: '',
   creatable: false,
   clearable: true,
+  maxVisibleRows: 8,
+  rowHeight: 34,
+  virtualizeThreshold: 40,
   disabled: false,
   invalid: false,
   teleportTo: false,
@@ -58,6 +68,7 @@ const rootRef = ref<HTMLElement | null>(null);
 const menuRef = ref<HTMLElement | null>(null);
 const open = ref(false);
 const query = ref(props.modelValue);
+const scrollTop = ref(0);
 
 watch(
   () => props.modelValue,
@@ -73,6 +84,31 @@ const filteredOptions = computed(() => {
   return props.options.filter(
     (opt) => opt.label.toLowerCase().includes(q) || opt.value.toLowerCase().includes(q),
   );
+});
+
+const shouldVirtualize = computed(() => filteredOptions.value.length >= props.virtualizeThreshold);
+const viewportMaxHeight = computed(() =>
+  Math.max(props.rowHeight * 2, props.maxVisibleRows * props.rowHeight),
+);
+
+const { totalHeight, visibleRange, offsetTop } = useVirtualSlice({
+  totalCount: toRef(() => filteredOptions.value.length),
+  itemHeight: toRef(() => props.rowHeight),
+  containerHeight: viewportMaxHeight,
+  scrollTop,
+  overscan: 4,
+});
+
+const renderedOptions = computed(() => {
+  if (!shouldVirtualize.value) return filteredOptions.value;
+  return filteredOptions.value.slice(visibleRange.value.start, visibleRange.value.end);
+});
+
+watch(query, () => {
+  scrollTop.value = 0;
+  if (menuRef.value) {
+    menuRef.value.scrollTop = 0;
+  }
 });
 
 const { activeIndex, moveNext, movePrev, reset } = useRovingFocus(
@@ -175,28 +211,63 @@ useClickOutside(
         v-if="open && filteredOptions.length > 0"
         ref="menuRef"
         role="listbox"
-        :class="cn('cb-dropdown-menu cb-contain mt-1 max-h-56 overflow-y-auto p-1', teleportTo ? 'fixed z-50' : 'absolute left-0 top-full z-50 w-full', perfClass)"
-        :style="teleportTo ? { top: `${position.top}px`, left: `${position.left}px`, width: `${position.width}px` } : undefined"
+        :class="cn('cb-dropdown-menu cb-contain cb-scroll mt-1 overflow-y-auto p-1', teleportTo ? 'fixed z-50' : 'absolute left-0 top-full z-50 w-full', perfClass)"
+        :style="{
+          maxHeight: `${viewportMaxHeight}px`,
+          ...(teleportTo ? { top: `${position.top}px`, left: `${position.left}px`, width: `${position.width}px` } : {}),
+        }"
+        @scroll="scrollTop = ($event.target as HTMLElement).scrollTop"
       >
-        <button
-          v-for="(opt, idx) in filteredOptions"
-          :key="opt.value"
-          type="button"
-          role="option"
-          :disabled="opt.disabled"
-          :aria-selected="modelValue === opt.value ? 'true' : 'false'"
-          :class="
-            cn(
-              'cb-dropdown-item',
-              modelValue === opt.value ? 'bg-cb-active text-cb-text-bright' : undefined,
-              activeIndex === idx ? 'bg-cb-hover' : undefined,
-            )
-          "
-          @mouseenter="activeIndex = idx"
-          @click="chooseValue(opt.value, opt.label)"
+        <div
+          v-if="shouldVirtualize"
+          class="relative w-full"
+          :style="{ height: `${totalHeight}px` }"
         >
-          <span class="truncate">{{ opt.label }}</span>
-        </button>
+          <div :style="{ transform: `translateY(${offsetTop}px)` }">
+            <button
+              v-for="(opt, localIdx) in renderedOptions"
+              :key="opt.value"
+              type="button"
+              role="option"
+              :disabled="opt.disabled"
+              :aria-selected="modelValue === opt.value ? 'true' : 'false'"
+              :class="
+                cn(
+                  'cb-dropdown-item cb-virtual-row',
+                  modelValue === opt.value ? 'bg-cb-active text-cb-text-bright' : undefined,
+                  activeIndex === visibleRange.start + localIdx ? 'bg-cb-hover' : undefined,
+                )
+              "
+              :style="{ height: `${rowHeight}px` }"
+              @mouseenter="activeIndex = visibleRange.start + localIdx"
+              @click="chooseValue(opt.value, opt.label)"
+            >
+              <span class="truncate">{{ opt.label }}</span>
+            </button>
+          </div>
+        </div>
+
+        <template v-else>
+          <button
+            v-for="(opt, idx) in renderedOptions"
+            :key="opt.value"
+            type="button"
+            role="option"
+            :disabled="opt.disabled"
+            :aria-selected="modelValue === opt.value ? 'true' : 'false'"
+            :class="
+              cn(
+                'cb-dropdown-item',
+                modelValue === opt.value ? 'bg-cb-active text-cb-text-bright' : undefined,
+                activeIndex === idx ? 'bg-cb-hover' : undefined,
+              )
+            "
+            @mouseenter="activeIndex = idx"
+            @click="chooseValue(opt.value, opt.label)"
+          >
+            <span class="truncate">{{ opt.label }}</span>
+          </button>
+        </template>
       </div>
     </Teleport>
   </div>

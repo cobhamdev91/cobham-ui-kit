@@ -30,7 +30,12 @@ export interface CobhamI18nContext {
   t: (key: keyof CobhamMessages, params?: Record<string, string | number>) => string;
 }
 
+/** Injection key supplying {@link CobhamThemeContext} down the component tree. */
 export const THEME_CTX_KEY: InjectionKey<CobhamThemeContext> = Symbol('CobhamThemeContext');
+/** Injection key supplying resolved subtree {@link PerfLevel}. */
 export const PERF_CTX_KEY: InjectionKey<ComputedRef<PerfLevel>> = Symbol('CobhamPerfContext');
+/** Injection key supplying active {@link CobhamI18nContext}. */
 export const I18N_CTX_KEY: InjectionKey<CobhamI18nContext> = Symbol('CobhamI18nContext');
+/** Injection key signaling an ancestor Reka UI `TooltipProvider` already wraps the tree. */
+export const TOOLTIP_PROVIDER_CTX_KEY: InjectionKey<boolean> = Symbol('CobhamTooltipProvider');
 

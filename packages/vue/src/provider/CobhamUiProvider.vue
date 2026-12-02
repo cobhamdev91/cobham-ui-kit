@@ -20,7 +20,7 @@ import {
   type ThemePresetId,
   type ThemeState,
 } from '@cobham/ui-core';
-import { I18N_CTX_KEY, PERF_CTX_KEY, THEME_CTX_KEY } from './context';
+import { I18N_CTX_KEY, PERF_CTX_KEY, THEME_CTX_KEY, TOOLTIP_PROVIDER_CTX_KEY } from './context';
 import { formatI18nMessage } from './useCobhamI18n';
 
 /**
@@ -101,6 +101,8 @@ watch(
   },
 );
 
+const providerSenderId = `cb-provider-${Math.random().toString(36).slice(2)}`;
+
 function syncToDom(
   next: Partial<ThemeState>,
   shouldPersist = props.persist,
@@ -119,7 +121,8 @@ function syncToDom(
       ...resolveOptions.value,
       target,
       persist: shouldPersist,
-      broadcast: shouldBroadcast,
+      broadcast: shouldBroadcast && props.scope === 'root',
+      senderId: providerSenderId,
     },
   );
 }
@@ -161,6 +164,7 @@ provide(THEME_CTX_KEY, {
 });
 
 provide(PERF_CTX_KEY, perfRef);
+provide(TOOLTIP_PROVIDER_CTX_KEY, true);
 
 provide(I18N_CTX_KEY, {
   locale: activeLocale,
@@ -175,9 +179,15 @@ let unsubscribeSync: (() => void) | null = null;
 
 onMounted(() => {
   syncToDom(state.value, false, false);
-  unsubscribeSync = subscribeThemeSync((incoming) => {
-    syncToDom(incoming, false, false);
-  }, props.channelName);
+  if (props.scope === 'root') {
+    unsubscribeSync = subscribeThemeSync(
+      (incoming) => {
+        syncToDom(incoming, false, false);
+      },
+      props.channelName,
+      { senderId: providerSenderId },
+    );
+  }
 });
 
 onBeforeUnmount(() => {

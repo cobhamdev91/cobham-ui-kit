@@ -2,6 +2,7 @@
 import { ref, type HTMLAttributes } from 'vue';
 import { cn } from '@/lib/cn';
 import type { PerfProp } from '@/provider/context';
+import { usePerf } from '@/provider/usePerf';
 import { useCobhamI18n } from '@/provider/useCobhamI18n';
 import Button from '@/components/actions/Button.vue';
 
@@ -31,6 +32,7 @@ const props = withDefaults(defineProps<DiagramFrameProps>(), {
 });
 
 const { t } = useCobhamI18n();
+const { perfClass } = usePerf(() => props.perf);
 const zoom = ref(1);
 
 function adjust(delta: number): void {
@@ -39,7 +41,7 @@ function adjust(delta: number): void {
 </script>
 
 <template>
-  <figure :class="cn('cb-panel flex flex-col overflow-hidden border border-cb-border', $props.class)">
+  <figure :class="cn('cb-panel flex flex-col overflow-hidden border border-cb-border', perfClass, $props.class)">
     <header class="flex items-center justify-between gap-2 border-b border-cb-border bg-cb-header px-3 py-1.5">
       <span class="truncate text-xs font-semibold text-cb-text-bright">{{ title ?? '' }}</span>
       <div class="flex items-center gap-1">

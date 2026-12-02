@@ -56,7 +56,7 @@ const polylinePoints = computed(() => coords.value.map((pt) => `${pt.x},${pt.y}`
       class="w-full border border-cb-border bg-cb-deep"
       :style="{ height: `${height}px` }"
     >
-      <line x1="0" y1="50" x2="100" y2="50" stroke="var(--cb-border)" stroke-width="0.4" stroke-dasharray="2 2" />
+      <line x1="0" y1="50" x2="100" y2="50" stroke="var(--cb-border-steel)" stroke-width="0.4" stroke-dasharray="2 2" />
       <polyline
         v-if="coords.length > 0"
         fill="none"

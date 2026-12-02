@@ -16,6 +16,7 @@ export {
   applyThemeState,
   resolveThemeState,
   subscribeThemeSync,
+  type ThemeSyncSubscribeOptions,
 } from './theme/runtime';
 export {
   PIXEL_ICON_NAMES,

@@ -619,7 +619,7 @@
 }
 
 .cb-qr-frame {
-  background-color: #ffffff;
+  background-color: var(--cb-bg-deep);
   border: 2px solid var(--cb-border-steel);
   padding: 0.5rem;
   display: inline-block;

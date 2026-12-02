@@ -93,11 +93,11 @@ function onKeyDown(event: KeyboardEvent, currentValue: string): void {
       :tabindex="modelValue === opt.value ? 0 : -1"
       :class="
         cn(
-          'cb-btn border-0 shadow-none',
+          'cb-btn shadow-none',
           size === 'sm' ? 'cb-btn-xs' : 'cb-btn-sm',
           modelValue === opt.value
             ? 'bg-cb-info-bg text-cb-info-fg border-2 border-cb-info-border'
-            : 'bg-transparent text-cb-muted hover:bg-cb-hover hover:text-cb-text',
+            : 'border-0 bg-transparent text-cb-muted hover:bg-cb-hover hover:text-cb-text',
         )
       "
       @click="selectValue(opt.value)"

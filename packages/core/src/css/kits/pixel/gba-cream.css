@@ -1,4 +1,4 @@
-[data-cb-kit="pixel"][data-cb-theme="gba-cream"] {
+:where([data-cb-kit="pixel"][data-cb-theme="gba-cream"]) {
   color-scheme: light;
 
   --cb-bg-stage: #f6f1dc;

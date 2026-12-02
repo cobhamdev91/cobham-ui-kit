@@ -98,7 +98,7 @@ function requestClose(): void {
         class="fixed inset-0"
         :style="{
           zIndex: 100 + Math.max(0, depth) * 10,
-          background: 'color-mix(in srgb, var(--cb-stage) 72%, transparent)',
+          background: 'color-mix(in srgb, var(--cb-bg-stage) 72%, transparent)',
         }"
       />
       <DialogContent

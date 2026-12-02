@@ -59,7 +59,7 @@ const filledCells = computed(() => {
         y="0"
         :width="dimension"
         :height="dimension"
-        fill="var(--cb-deep)"
+        fill="var(--cb-bg-deep)"
       />
       <rect
         v-for="(cell, idx) in filledCells"

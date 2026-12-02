@@ -24,10 +24,24 @@ describe('@cobham/ui-core built CSS & standalone bundles audit', () => {
     expect(coreCss).toContain('contain: layout style paint');
     expect(coreCss).toContain('scrollbar-width: thin');
 
-    expect(pixelCss).toContain('[data-cb-theme="cyber-dark"]');
-    expect(pixelCss).toContain('[data-cb-theme="cyber-light"]');
-    expect(pixelCss).toContain('[data-cb-theme="gba-cream"]');
-    expect(pixelCss).toContain('[data-cb-theme="retro-studio"]');
+    expect(pixelCss).toContain(':where([data-cb-kit="pixel"][data-cb-theme="cyber-dark"])');
+    expect(pixelCss).toContain(':where([data-cb-kit="pixel"][data-cb-theme="cyber-light"])');
+    expect(pixelCss).toContain(':where([data-cb-kit="pixel"][data-cb-theme="gba-cream"])');
+    expect(pixelCss).toContain(':where([data-cb-kit="pixel"][data-cb-theme="retro-studio"])');
+
+    // Perf rules must trail kit overrides in standalone bundle so perf="lite" never loses cascade
+    expect(standaloneCss.lastIndexOf('[data-cb-perf="lite"]')).toBeGreaterThan(
+      standaloneCss.lastIndexOf('[data-cb-theme="retro-studio"]'),
+    );
+
+    // Core declaration emit must exclude test spec files
+    let hasDistTests = true;
+    try {
+      await fs.access(path.join(distDir, '__tests__'));
+    } catch {
+      hasDistTests = false;
+    }
+    expect(hasDistTests).toBe(false);
 
     expect(standaloneCss).not.toContain('@font-face');
     expect(standaloneCss).toContain('.cb-btn');

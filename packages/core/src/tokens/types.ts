@@ -131,6 +131,8 @@ export interface ThemeApplyOptions extends ThemeResolveOptions {
   persist?: boolean;
   /** Whether to broadcast this change across windows/tabs (default `true`). */
   broadcast?: boolean;
+  /** Optional explicit sender identifier used to filter same-instance BroadcastChannel echoes. */
+  senderId?: string;
   channelName?: string;
   onPersist?: (state: ThemeState) => void;
 }
@@ -201,4 +203,5 @@ export interface CobhamMessages {
   rowsPerPage: string;
   noColumnsData: string;
   loadMore: string;
+  replyPlaceholder: string;
 }

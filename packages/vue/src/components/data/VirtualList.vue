@@ -37,7 +37,7 @@ const scrollTop = ref(0);
 
 const { totalHeight, visibleRange, offsetTop } = useVirtualSlice({
   totalCount: toRef(() => props.items.length),
-  itemHeight: props.itemHeight,
+  itemHeight: toRef(() => props.itemHeight),
   containerHeight: toRef(() => props.containerHeight),
   scrollTop,
   overscan: props.overscan,

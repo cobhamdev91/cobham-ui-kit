@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   sanitizeMarkdownToHtml,
   MarkdownPreview,
@@ -147,4 +147,31 @@ describe('Wave 3B: ./kanban & ./charts & root tree-shaking', () => {
     const source = await fs.readFile(rootIndexPath, 'utf8');
     expect(source).not.toMatch(/markdown|kanban|charts|marked|dompurify|sortablejs|highlight\.js/i);
   });
+
+  it('fails closed in SSR when DOMParser is absent, rejects unsafe resolveImageSrc, and propagates perf="lite"', () => {
+    vi.stubGlobal('DOMParser', undefined);
+    const ssrSafe = sanitizeMarkdownToHtml(
+      '<script>alert(1)</script><img src=x onerror=alert(1)><svg onload=alert(1)>',
+    );
+    expect(ssrSafe).not.toContain('<script');
+    expect(ssrSafe).not.toContain('<img');
+    expect(ssrSafe).not.toContain('<svg');
+    vi.unstubAllGlobals();
+
+    const blockedResolver = sanitizeMarkdownToHtml('![img](safe.png)', {
+      resolveImageSrc: () => 'javascript:alert(9)',
+    });
+    expect(blockedResolver).not.toContain('javascript:');
+
+    const editor = mount(MarkdownEditor, { props: { modelValue: '', perf: 'lite' } });
+    const code = mount(CodeBlock, { props: { code: 'const a = 1;', perf: 'lite' } });
+    const diagram = mount(DiagramFrame, { props: { perf: 'lite' } });
+    expect(editor.classes()).toContain('cb-perf-lite');
+    expect(code.classes()).toContain('cb-perf-lite');
+    expect(diagram.classes()).toContain('cb-perf-lite');
+  });
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
 });

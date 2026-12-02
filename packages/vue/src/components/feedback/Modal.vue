@@ -115,12 +115,12 @@ function onInteractOutside(event: Event): void {
         class="fixed inset-0 flex items-center justify-center p-4"
         :style="{
           zIndex: 100 + Math.max(0, depth) * 10,
-          background: 'color-mix(in srgb, var(--cb-stage) 76%, transparent)',
+          background: 'color-mix(in srgb, var(--cb-bg-stage) 76%, transparent)',
         }"
       />
       <DialogContent
         :data-top-most="isTopMost ? 'true' : 'false'"
-        :aria-describedby="description ? undefined : undefined"
+        :aria-describedby="undefined"
         :class="
           cn(
             'cb-dialog cb-contain fixed left-1/2 top-1/2 flex max-h-[88vh] w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col',

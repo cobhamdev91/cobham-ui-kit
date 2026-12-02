@@ -1,4 +1,4 @@
-[data-cb-kit="pixel"][data-cb-theme="retro-studio"] {
+:where([data-cb-kit="pixel"][data-cb-theme="retro-studio"]) {
   color-scheme: light;
 
   --cb-bg-stage: #dfe4ea;

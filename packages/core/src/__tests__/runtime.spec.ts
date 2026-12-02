@@ -91,4 +91,26 @@ describe('Theme runtime (SSR-safe, scoped embed, cross-tab sync, zero MutationOb
     unsubscribe();
     expect(received).toEqual([{ theme: 'retro-studio' }]);
   });
+
+  it('ignores self-originated BroadcastChannel messages matching senderId', async () => {
+    const received: Array<{ theme: string }> = [];
+    const unsubscribe = subscribeThemeSync(
+      (state) => received.push({ theme: state.theme }),
+      'cobham-test-self-filter',
+      { senderId: 'provider-1' },
+    );
+
+    applyThemeState(
+      { kit: 'pixel', theme: 'gba-cream', perf: 'lite' },
+      { target: null, channelName: 'cobham-test-self-filter', persist: false, senderId: 'provider-1' },
+    );
+    applyThemeState(
+      { kit: 'pixel', theme: 'cyber-light', perf: 'full' },
+      { target: null, channelName: 'cobham-test-self-filter', persist: false, senderId: 'provider-2' },
+    );
+
+    await new Promise((resolve) => setTimeout(resolve, 35));
+    unsubscribe();
+    expect(received).toEqual([{ theme: 'cyber-light' }]);
+  });
 });

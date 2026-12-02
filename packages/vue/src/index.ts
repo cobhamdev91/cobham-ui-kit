@@ -49,6 +49,7 @@ export {
   I18N_CTX_KEY,
   PERF_CTX_KEY,
   THEME_CTX_KEY,
+  TOOLTIP_PROVIDER_CTX_KEY,
   type CobhamI18nContext,
   type CobhamThemeContext,
   type PerfProp,

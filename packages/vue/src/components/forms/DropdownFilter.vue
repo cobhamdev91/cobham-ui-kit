@@ -138,7 +138,7 @@ const viewportMaxHeight = computed(() => Math.max(props.rowHeight * 2, props.max
 
 const { totalHeight, visibleRange, offsetTop } = useVirtualSlice({
   totalCount: toRef(() => filteredOptions.value.length),
-  itemHeight: props.rowHeight,
+  itemHeight: toRef(() => props.rowHeight),
   containerHeight: viewportMaxHeight,
   scrollTop,
   overscan: 4,
