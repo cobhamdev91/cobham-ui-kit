@@ -23,6 +23,7 @@
     "test": "npm run test:scripts && npm run test:core && npm run test:vue && npm run test:workbench",
     "pack:release": "node scripts/pack-release.mjs",
     "pack:check": "node tests/pack-smoke.mjs",
+    "publish:release": "node scripts/publish-release.mjs",
     "test:e2e-perf": "node apps/workbench/tests/e2e-perf.mjs",
     "verify:all": "npm run lint && npm run build && npm run typecheck && npm test && npm run pack:check && npm run test:e2e-perf"
   },

@@ -2,6 +2,20 @@
   "name": "@cobham/ui-vue",
   "version": "0.1.0",
   "description": "Accessible, FPS-safe Pixel Art Vue 3 UI component library for Cobham desktop and web applications.",
+  "license": "MIT",
+  "homepage": "https://github.com/cobhamdev91/cobham-ui-kit#readme",
+  "bugs": {
+    "url": "https://github.com/cobhamdev91/cobham-ui-kit/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cobhamdev91/cobham-ui-kit.git",
+    "directory": "packages/vue"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "type": "module",
   "sideEffects": [
     "dist/**/*.css"
@@ -31,7 +45,8 @@
   },
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "build": "vite build && vue-tsc --declaration --emitDeclarationOnly --outDir dist --project tsconfig.build.json && node scripts/rewrite-dts-aliases.mjs",

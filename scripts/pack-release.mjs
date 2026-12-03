@@ -70,6 +70,7 @@ async function stageAndPack(packageDir, resolvedVersions, outDir) {
       throw new Error(`Missing dist/ directory in ${packageDir}`);
     }
     await copyIfExists(path.join(packageDir, 'README.md'), path.join(stageDir, 'README.md'));
+    await copyIfExists(path.join(ROOT_DIR, 'LICENSE'), path.join(stageDir, 'LICENSE'));
 
     const rawOut = execFileSync(
       'npm',
