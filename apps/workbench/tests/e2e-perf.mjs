@@ -1,11 +1,14 @@
 #!/usr/bin/env node
 import { spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import net from 'node:net';
 import path from 'node:path';
 import { chromium } from 'playwright';
 
+const require = createRequire(import.meta.url);
 const WORKBENCH_DIR = path.resolve(import.meta.dirname, '..');
+const VITE_ENTRY = path.resolve(path.dirname(require.resolve('vite/package.json')), 'bin', 'vite.js');
 const CHROME_CANDIDATES = [
   process.env.CHROME_PATH,
   '/usr/bin/google-chrome',
@@ -108,10 +111,11 @@ async function main() {
   const executablePath = await resolveChromeExecutable();
 
   const server = spawn(
-    'npx',
-    ['vite', 'preview', '--host', '127.0.0.1', '--port', String(port), '--strictPort'],
-    { cwd: WORKBENCH_DIR, stdio: 'pipe' },
+    process.execPath,
+    [VITE_ENTRY, 'preview', '--host', '127.0.0.1', '--port', String(port), '--strictPort'],
+    { cwd: WORKBENCH_DIR, stdio: 'ignore', detached: process.platform !== 'win32' },
   );
+  server.unref();
 
   const browser = await chromium.launch({
     ...(executablePath ? { executablePath } : {}),
@@ -121,10 +125,11 @@ async function main() {
 
   const consoleErrors = [];
   const pageErrors = [];
+  let context = null;
 
   try {
     await waitForHttp(baseUrl);
-    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const page = await context.newPage();
 
     page.on('console', (msg) => {
@@ -259,8 +264,17 @@ async function main() {
       }),
     );
   } finally {
-    await browser.close();
-    server.kill('SIGTERM');
+    if (context) {
+      await context.close().catch(() => {});
+    }
+    await browser.close().catch(() => {});
+    if (server.pid) {
+      try {
+        process.kill(process.platform !== 'win32' ? -server.pid : server.pid, 'SIGKILL');
+      } catch {
+        // ignore if already exited
+      }
+    }
   }
 }
 
