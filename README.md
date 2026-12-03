@@ -23,11 +23,12 @@ npm run verify:all
 # Kiểm tra dry-run phát hành tarball lên registry.npmjs.org
 npm run publish:release -- --dry-run
 
-# Publish từ máy cá nhân (cần `npm login` vào tài khoản cobham trước)
+# Publish từ máy cá nhân (cần `npm login` vào tài khoản cobham; hỗ trợ xác thực 2FA tương tác hoặc `--otp`)
 npm run publish:release
+npm run publish:release -- --otp 123456
 ```
 
-Phát hành tự động qua GitHub Actions: thiết lập secret `NPM_TOKEN` (hoặc cấu hình npmjs Trusted Publisher trỏ vào `.github/workflows/release.yml`), cập nhật version rồi push tag:
+Phát hành tự động qua GitHub Actions dùng **npm Trusted Publishing (OIDC)** — cấu hình trên `npmjs.com` (`@cobham/ui-core` và `@cobham/ui-vue` -> Trusted Publisher GitHub Actions trỏ vào `.github/workflows/release.yml` của `cobhamdev91/cobham-ui-kit`), cập nhật version rồi push tag:
 
 ```bash
 git tag v0.1.0 && git push --tags

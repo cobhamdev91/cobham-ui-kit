@@ -28,12 +28,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js with npmjs registry
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
-          registry-url: 'https://registry.npmjs.org'
 
       - name: Install dependencies
         run: npm ci
@@ -44,9 +43,7 @@ jobs:
       - name: Verify full workspace, tarballs, and Chromium E2E
         run: npm run verify:all
 
-      - name: Publish @cobham/ui-core and @cobham/ui-vue tarballs to npmjs
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Publish @cobham/ui-core and @cobham/ui-vue tarballs to npmjs via OIDC
         run: |
           ARGS="--provenance --tag ${{ inputs.dist_tag || 'latest' }}"
           if [ "${{ inputs.dry_run }}" = "true" ]; then

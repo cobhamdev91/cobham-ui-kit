@@ -5,6 +5,11 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
+import {
+  buildPublishArgs,
+  parseArgs,
+  resolvePublishStdio,
+} from '../publish-release.mjs';
 
 const execFileAsync = promisify(execFile);
 const repoRoot = path.resolve(import.meta.dirname, '..', '..');
@@ -91,15 +96,152 @@ test('packages define public npmjs publishConfig, license, repository and publis
     assert.ok(pkg.repository?.url?.includes('cobhamdev91/cobham-ui-kit'), `${pkgRel} missing repo`);
   }
 
-  const publishScript = path.join(repoRoot, 'scripts', 'publish-release.mjs');
-  const { stdout } = await execFileAsync(process.execPath, [publishScript, '--dry-run'], {
-    cwd: repoRoot,
-  });
-  const parsed = JSON.parse(stdout.trim());
-  assert.equal(parsed.status, 'DRY_RUN');
+  const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'cb-ui-publish-test-'));
+  try {
+    const binDir = path.join(tmpDir, 'bin');
+    const outDir = path.join(tmpDir, 'release');
+    const logPath = path.join(tmpDir, 'npm-calls.jsonl');
+    await fs.mkdir(binDir, { recursive: true });
+
+    const realNpm = path.join(path.dirname(process.execPath), 'npm');
+    const shimPath = path.join(binDir, 'npm');
+    await fs.writeFile(
+      shimPath,
+      [
+        `#!${process.execPath}`,
+        "import fs from 'node:fs';",
+        "import { spawnSync } from 'node:child_process';",
+        'const args = process.argv.slice(2);',
+        "if (args[0] === 'publish') {",
+        "  fs.appendFileSync(process.env.CB_NPM_LOG, JSON.stringify(args) + '\\n');",
+        '  process.exit(0);',
+        '}',
+        'const res = spawnSync(process.env.CB_REAL_NPM, args, { stdio: "inherit" });',
+        'process.exit(res.status ?? 1);',
+      ].join('\n'),
+      'utf8',
+    );
+    await fs.chmod(shimPath, 0o755);
+
+    const publishScript = path.join(repoRoot, 'scripts', 'publish-release.mjs');
+    const { stdout } = await execFileAsync(
+      process.execPath,
+      [publishScript, '--dry-run', '--out-dir', outDir],
+      {
+        cwd: repoRoot,
+        env: {
+          ...process.env,
+          PATH: `${binDir}${path.delimiter}${process.env.PATH ?? ''}`,
+          CB_NPM_LOG: logPath,
+          CB_REAL_NPM: realNpm,
+        },
+      },
+    );
+    const parsed = JSON.parse(stdout.trim());
+    assert.equal(parsed.status, 'DRY_RUN');
+    assert.deepEqual(
+      parsed.published.map((item) => item.name),
+      ['@cobham/ui-core', '@cobham/ui-vue'],
+    );
+
+    const loggedCalls = (await fs.readFile(logPath, 'utf8'))
+      .trim()
+      .split('\n')
+      .map((line) => JSON.parse(line));
+    assert.equal(loggedCalls.length, 2);
+    assert.match(loggedCalls[0][1], /cobham-ui-core-.*\.tgz$/);
+    assert.match(loggedCalls[1][1], /cobham-ui-vue-.*\.tgz$/);
+    assert.ok(loggedCalls[0].includes('--dry-run'));
+  } finally {
+    await fs.rm(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test('publish-release supports --otp flags, TTY stdio routing, and OIDC workflow config', async () => {
+  const spaced = parseArgs(['--otp', '123456', '--tag', 'next', '--provenance'], {});
+  assert.equal(spaced.otp, '123456');
+  assert.equal(spaced.distTag, 'next');
+  assert.equal(spaced.provenance, true);
+
+  const inline = parseArgs(['--otp=654321', '--dry-run'], {});
+  assert.equal(inline.otp, '654321');
+  assert.equal(inline.dryRun, true);
+
   assert.deepEqual(
-    parsed.published.map((item) => item.name),
-    ['@cobham/ui-core', '@cobham/ui-vue'],
+    buildPublishArgs('/abs/pkg.tgz', {
+      distTag: 'latest',
+      provenance: true,
+      dryRun: false,
+      otp: '123456',
+    }),
+    [
+      'publish',
+      '/abs/pkg.tgz',
+      '--access',
+      'public',
+      '--registry',
+      'https://registry.npmjs.org/',
+      '--tag',
+      'latest',
+      '--provenance',
+      '--otp',
+      '123456',
+    ],
   );
+
+  assert.deepEqual(
+    buildPublishArgs('/abs/pkg.tgz', {
+      distTag: 'latest',
+      provenance: true,
+      dryRun: true,
+      otp: '123456',
+    }),
+    [
+      'publish',
+      '/abs/pkg.tgz',
+      '--access',
+      'public',
+      '--registry',
+      'https://registry.npmjs.org/',
+      '--tag',
+      'latest',
+      '--dry-run',
+    ],
+  );
+
+  assert.deepEqual(
+    resolvePublishStdio({ dryRun: false, otp: '', env: {}, stdinIsTTY: true, stdoutIsTTY: true }),
+    ['inherit', 2, 'inherit'],
+  );
+  assert.deepEqual(
+    resolvePublishStdio({ dryRun: true, otp: '', env: {}, stdinIsTTY: true, stdoutIsTTY: true }),
+    ['ignore', 'pipe', 'pipe'],
+  );
+  assert.deepEqual(
+    resolvePublishStdio({
+      dryRun: false,
+      otp: '123456',
+      env: {},
+      stdinIsTTY: true,
+      stdoutIsTTY: true,
+    }),
+    ['ignore', 'pipe', 'pipe'],
+  );
+  assert.deepEqual(
+    resolvePublishStdio({
+      dryRun: false,
+      otp: '',
+      env: { CI: 'true' },
+      stdinIsTTY: true,
+      stdoutIsTTY: true,
+    }),
+    ['ignore', 'pipe', 'pipe'],
+  );
+
+  const workflow = await fs.readFile(path.join(repoRoot, '.github/workflows/release.yml'), 'utf8');
+  assert.match(workflow, /id-token:\s*write/);
+  assert.match(workflow, /node-version:\s*24/);
+  assert.doesNotMatch(workflow, /NODE_AUTH_TOKEN/);
+  assert.doesNotMatch(workflow, /registry-url/);
 });
 
