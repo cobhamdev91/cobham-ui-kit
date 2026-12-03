@@ -8,12 +8,20 @@ const ROOT_DIR = path.resolve(import.meta.dirname, '..');
 const PACK_SCRIPT = path.join(ROOT_DIR, 'scripts', 'pack-release.mjs');
 const DEFAULT_REGISTRY = 'https://registry.npmjs.org/';
 
-function parseArgs(argv) {
+/**
+ * Parse CLI arguments for release publishing.
+ *
+ * @param {string[]} argv Raw argument vector after the script path.
+ * @param {NodeJS.ProcessEnv} [env] Environment map for fallback OTP config.
+ * @returns {{ outDir: string, distTag: string, dryRun: boolean, provenance: boolean, forcePack: boolean, otp: string }}
+ */
+export function parseArgs(argv, env = process.env) {
   let outDir = path.join(ROOT_DIR, 'release');
   let distTag = 'latest';
   let dryRun = false;
-  let provenance = Boolean(process.env.GITHUB_ACTIONS);
+  let provenance = Boolean(env.GITHUB_ACTIONS);
   let forcePack = false;
+  let otp = env.NPM_CONFIG_OTP || env.npm_config_otp || '';
 
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
@@ -23,6 +31,11 @@ function parseArgs(argv) {
     } else if (arg === '--tag' && argv[i + 1]) {
       distTag = argv[i + 1];
       i++;
+    } else if (arg === '--otp' && argv[i + 1]) {
+      otp = argv[i + 1];
+      i++;
+    } else if (arg.startsWith('--otp=')) {
+      otp = arg.slice('--otp='.length);
     } else if (arg === '--dry-run') {
       dryRun = true;
     } else if (arg === '--provenance') {
@@ -33,7 +46,58 @@ function parseArgs(argv) {
       forcePack = true;
     }
   }
-  return { outDir, distTag, dryRun, provenance, forcePack };
+  return { outDir, distTag, dryRun, provenance, forcePack, otp };
+}
+
+/**
+ * Build the `npm publish` CLI argument list for a release tarball.
+ *
+ * @param {string} tarballAbs Absolute filesystem path to the `.tgz` archive.
+ * @param {{ distTag: string, dryRun: boolean, provenance: boolean, otp?: string }} options Publish flags.
+ * @returns {string[]}
+ */
+export function buildPublishArgs(tarballAbs, options) {
+  const args = [
+    'publish',
+    tarballAbs,
+    '--access',
+    'public',
+    '--registry',
+    DEFAULT_REGISTRY,
+    '--tag',
+    options.distTag,
+  ];
+  if (options.provenance && !options.dryRun) {
+    args.push('--provenance');
+  }
+  if (options.otp && !options.dryRun) {
+    args.push('--otp', options.otp);
+  }
+  if (options.dryRun) {
+    args.push('--dry-run');
+  }
+  return args;
+}
+
+/**
+ * Resolve child process stdio so local TTY publishes without pre-supplied OTP surface
+ * interactive 2FA prompts on stderr while keeping `--dry-run` and CI output JSON-clean.
+ *
+ * @param {{ dryRun: boolean, otp?: string, env?: NodeJS.ProcessEnv, stdinIsTTY?: boolean, stdoutIsTTY?: boolean }} options Runtime context.
+ * @returns {import('node:child_process').StdioOptions}
+ */
+export function resolvePublishStdio({
+  dryRun,
+  otp = '',
+  env = process.env,
+  stdinIsTTY = Boolean(process.stdin.isTTY),
+  stdoutIsTTY = Boolean(process.stdout.isTTY),
+}) {
+  const hasOtp = Boolean(otp || env.NPM_CONFIG_OTP || env.npm_config_otp);
+  if (!dryRun && !hasOtp && !env.CI && stdinIsTTY && stdoutIsTTY) {
+    return ['inherit', 2, 'inherit'];
+  }
+  return ['ignore', 'pipe', 'pipe'];
 }
 
 async function sha256File(filePath) {
@@ -88,39 +152,28 @@ async function ensureTarballs(outDir, forcePack) {
 }
 
 async function main() {
-  const { outDir, distTag, dryRun, provenance, forcePack } = parseArgs(process.argv.slice(2));
+  const { outDir, distTag, dryRun, provenance, forcePack, otp } = parseArgs(process.argv.slice(2));
   const packages = await ensureTarballs(outDir, forcePack);
+  const stdio = resolvePublishStdio({ dryRun, otp });
 
   const published = [];
   for (const pkg of packages) {
     // Always pass resolved absolute path so npm treats the target as a tarball file, not a GitHub slug.
     const tarballAbs = path.resolve(outDir, pkg.tarball);
-    const args = [
-      'publish',
-      tarballAbs,
-      '--access',
-      'public',
-      '--registry',
-      DEFAULT_REGISTRY,
-      '--tag',
-      distTag,
-    ];
-    if (provenance && !dryRun) {
-      args.push('--provenance');
-    }
-    if (dryRun) {
-      args.push('--dry-run');
-    }
+    const args = buildPublishArgs(tarballAbs, { distTag, dryRun, provenance, otp });
 
     const res = spawnSync('npm', args, {
       cwd: ROOT_DIR,
-      stdio: ['ignore', 'pipe', 'pipe'],
+      stdio,
       encoding: 'utf8',
     });
 
     if (res.status !== 0) {
+      const detail = `${res.stderr ?? ''}\n${res.stdout ?? ''}`.trim();
       throw new Error(
-        `npm publish failed for ${pkg.name} (${pkg.tarball}):\n${res.stderr || res.stdout}`,
+        detail
+          ? `npm publish failed for ${pkg.name} (${pkg.tarball}):\n${detail}`
+          : `npm publish failed for ${pkg.name} (${pkg.tarball}) with exit code ${res.status ?? 'unknown'}`,
       );
     }
 
@@ -141,8 +194,10 @@ async function main() {
   );
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+if (process.argv[1] && path.resolve(process.argv[1]) === import.meta.filename) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}
 
